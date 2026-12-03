@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>HR智能小帮手</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0052CC" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HR智能小帮手" />
+  <link rel="apple-touch-icon" href="icon-512.jpg" />
+  <link rel="icon" type="image/png" href="icon-192.jpg" />
+  <style>
+    :root {
+      --brand: #0052CC;
+      --brand-dark: #003d99;
+      --bg: #f4f7fb;
+      --text: #0b1f3a;
+      --muted: #5b6b82;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(160deg, #eaf1fb 0%, #f4f7fb 55%, #ffffff 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px calc(32px + env(safe-area-inset-bottom));
+      text-align: center;
+    }
+    .logo {
+      width: 112px; height: 112px;
+      border-radius: 26px;
+      background: var(--brand);
+      box-shadow: 0 12px 30px rgba(0, 82, 204, 0.28);
+      margin-bottom: 22px;
+    }
+    h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: 0.5px; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0 0 30px; }
+    .btn {
+      width: 100%; max-width: 320px;
+      border: none; border-radius: 14px;
+      padding: 16px 20px; font-size: 17px; font-weight: 600;
+      cursor: pointer; transition: transform .08s ease, box-shadow .2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--brand); color: #fff;
+      box-shadow: 0 10px 22px rgba(0, 82, 204, 0.32);
+      margin-bottom: 12px;
+    }
+    .btn-ghost {
+      background: #fff; color: var(--brand);
+      border: 1.5px solid #cfe0ff;
+      display: none;
+      margin-bottom: 12px;
+    }
+    .btn-secondary {
+      background: #fff; color: var(--brand);
+      border: 1.5px solid #cfe0ff;
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; text-decoration: none;
+      margin-bottom: 12px;
+    }
+    .hint {
+      margin-top: 18px; font-size: 12.5px; color: var(--muted);
+      line-height: 1.7; max-width: 320px;
+    }
+    .hint b { color: var(--brand); }
+    .qr-wrap { display: none; margin-top: 18px; }
+    .qr-wrap img { width: 160px; height: 160px; border-radius: 12px; background: #fff; padding: 10px; box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+    .qr-wrap p { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+    .banner {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+      background: #ff7a00; color: #fff;
+      font-size: 13px; line-height: 1.55;
+      padding: 11px 16px; text-align: left;
+      display: none;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .banner.show { display: block; }
+    .banner b { font-weight: 700; text-decoration: underline; }
+    .copy { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+    .copy a { color: var(--brand); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="banner" id="wxBanner">
+    ⚠️ 当前在微信 / App 内置浏览器中，无法直接安装成 App。<b>请点右上角「···」→「在浏览器打开」</b>，再用浏览器的「添加到主屏幕」即可变成 App。
+  </div>
+  <img class="logo" src="data:image/jpeg;base64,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" alt="HR智能小帮手" />
+  <h1>HR智能小帮手</h1>
+  <p class="sub">WPG 智能人事小帮手</p>
+
+  <button class="btn btn-primary" id="openBtn">打开 HR智能小帮手</button>
+  <a class="btn btn-secondary" id="phonebookBtn" href="javascript:void(0)">📒 同仁资料查询</a>
+  <button class="btn btn-ghost" id="installBtn">安装到主屏</button>
+
+  <div class="qr-wrap" id="qrWrap">
+    <img id="qrImg" alt="扫码安装" />
+    <p>用手机相机扫码，即可安装此 App</p>
+  </div>
+
+  <p class="hint">
+    <b>如何变成手机 App：</b><br />
+    🤖 <b>安卓</b>：浏览器菜单「⋮」→「<b>安装应用</b>」或「<b>添加到主屏幕</b>」。<br />
+    🍎 <b>iPhone</b>：Safari 底部「分享」→「<b>添加到主屏幕</b>」。<br />
+    ⚠️ 若用<b>微信扫码</b>打开：微信内无法安装，请先点右上角「···」→「<b>在浏览器打开</b>」，再按上面步骤添加。
+  </p>
+  <p class="copy"><a id="copyLink" href="javascript:void(0)">复制本页链接</a>，到手机浏览器粘贴打开也可安装</p>
+
+  <script src="sw-register.js"></script>
+  <script>
+    const TARGET = "https://wpggpt.wpgholdings.com/workspace/800796d1-39a5-41cf-b301-5064d2266db6";
+
+    const PHONEBOOK = "https://platform-ap01.wpgholdings.com/platform/spring/phonebook/main/search?keyword=&group=All&brand=&customer=&csr=&type=user&page=";
+
+    document.getElementById("openBtn").addEventListener("click", function () {
+      window.location.href = TARGET;
+    });
+
+    document.getElementById("phonebookBtn").addEventListener("click", function (e) {
+      e.preventDefault();
+      window.open(PHONEBOOK, "_blank", "noopener,noreferrer");
+    });
+
+    // 安装提示（Android Chrome 等支持 beforeinstallprompt 的浏览器）
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "block";
+    });
+    installBtn.addEventListener("click", async function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    });
+    window.addEventListener("appinstalled", function () {
+      installBtn.style.display = "none";
+    });
+
+    // 检测微信 / App 内置浏览器，提示用系统浏览器打开
+    (function () {
+      var ua = navigator.userAgent || "";
+      var inApp = /MicroMessenger/i.test(ua) || /Weibo/i.test(ua) ||
+                  /QQ\//i.test(ua) || /Alipay/i.test(ua) || /UCBrowser/i.test(ua) ||
+                  /Toutiao/i.test(ua) || /NewsArticle/i.test(ua);
+      if (inApp) {
+        var b = document.getElementById("wxBanner");
+        if (b) b.classList.add("show");
+      }
+    })();
+
+    // 复制链接兜底
+    var copyLink = document.getElementById("copyLink");
+    if (copyLink) {
+      copyLink.addEventListener("click", function (e) {
+        e.preventDefault();
+        var url = window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            copyLink.textContent = "已复制 ✓ 去浏览器粘贴";
+          }).catch(function () {
+            copyLink.textContent = "复制失败，请手动复制地址栏链接";
+          });
+        } else {
+          copyLink.textContent = "请手动复制地址栏链接";
+        }
+      });
+    }
+  </script>
+</body>
+</html>
