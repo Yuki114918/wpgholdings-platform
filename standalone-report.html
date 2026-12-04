@@ -377,6 +377,15 @@ footer span{display:block}
 
 
 
+
+
+
+
+
+
+
+
+
 <style id="execSummaryStyle">
 .exec-wrap{max-width:1180px;margin:0 auto;padding:26px 30px 60px;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1e293b;}
 .exec-hero{background:linear-gradient(135deg,#0f2d4f 0%,#1e4e79 55%,#2563eb 100%);color:#fff;border-radius:16px;padding:30px 34px;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(15,45,79,.22);}
@@ -527,6 +536,22 @@ details.exec-fold>summary:hover{background:#eff6ff;}
 .perf-next b{color:#5b21b6;}
 .perf-next ol{margin:6px 0 0;padding-left:18px;}.perf-next li{margin-bottom:4px;}
 .gp-src{margin-top:9px;font-size:10.5px;color:#94a3b8;line-height:1.5;}
+/* 离职原因前瞻研判（结构性证据 + 干预边界） */
+.attr-panel{margin-top:16px;background:linear-gradient(180deg,#f0f7ff,#fff);border:1px solid #bfdbfe;border-left:4px solid #2563eb;border-radius:12px;padding:17px 20px;}
+.attr-panel h4{font-size:13.5px;font-weight:800;color:#1e3a8a;margin:0 0 4px;display:flex;align-items:center;gap:7px;}
+.attr-panel .bsub{font-size:11px;color:#64748b;margin:0 0 13px;line-height:1.65;}
+.attr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.attr-card{background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:12px 14px;box-shadow:0 1px 3px rgba(37,99,235,.05);}
+.attr-card .ac-h{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+.attr-card .ac-n{font-size:11px;font-weight:800;color:#fff;background:#2563eb;border-radius:6px;padding:2px 7px;}
+.attr-card .ac-t{font-size:12.5px;font-weight:800;color:#1e3a8a;}
+.attr-card .ac-c{margin-left:auto;font-size:9.5px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:10px;padding:2px 7px;white-space:nowrap;}
+.attr-card .ac-b{font-size:11.2px;line-height:1.65;color:#475569;}
+.attr-card .ac-b b{color:#1e293b;}
+.attr-card .ac-a{font-size:11.2px;line-height:1.65;margin-top:7px;padding-top:7px;border-top:1px dashed #bfdbfe;color:#1e40af;}
+.attr-card .ac-a b{color:#1e3a8a;}
+.attr-red{margin-top:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:10px 13px;font-size:11px;line-height:1.7;color:#92400e;}
+.attr-red b{color:#b45309;}
 .exec-foot{margin-top:26px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:11px;padding:16px 19px;font-size:11.8px;line-height:1.8;color:#64748b;}
 .exec-foot b{color:#334155;}
 .exec-foot .warn{color:#b45309;}
@@ -535,6 +560,8 @@ details.exec-det summary{cursor:pointer;font-size:12px;color:#2563eb;font-weight
 .exec-det table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px;}
 .exec-det th,.exec-det td{border:1px solid #e2e8f0;padding:7px 10px;text-align:left;}
 .exec-det th{background:#eff6ff;color:#0f2d4f;font-weight:700;}
+.attr-tbl th,.attr-tbl td{border:1px solid #e2e8f0;padding:5px 8px;text-align:left;}
+.attr-tbl th{background:#eff6ff;color:#0f2d4f;font-weight:700;}
 @media(max-width:900px){.exec-kpi-grid,.prio-grid{grid-template-columns:repeat(2,1fr);}.exec-two,.act-grid,.gp-two{grid-template-columns:1fr;}.gp-kpis{grid-template-columns:repeat(3,1fr);}}
 @media(max-width:600px){.exec-kpi-grid,.prio-grid{grid-template-columns:1fr;}.gp-kpis{grid-template-columns:repeat(2,1fr);}}
 </style>
@@ -579,6 +606,15 @@ details.exec-det summary{cursor:pointer;font-size:12px;color:#2563eb;font-weight
   <button class="top-tab-btn" id="tabTrendsBtn" onclick="switchTopTab('trends', this)">🚀 HR最新趋势</button>
   <button class="top-tab-btn" id="tabExecBtn" onclick="switchTopTab('exec', this)">🎯 高管摘要</button>
 </div>
+
+
+
+
+
+
+
+
+
 
 
 
@@ -694,6 +730,49 @@ details.exec-det summary{cursor:pointer;font-size:12px;color:#2563eb;font-weight
       <div class="peer-col"><div class="pn">中电港</div><div class="pv">US$85.3<small>亿 · Q3营收</small></div><div class="pg">年增 +239%</div></div>
     </div>
     <div class="peer-foot">Q3 营收规模<a class="peer-link" style="padding:1px 7px;margin:0 3px;" onclick="wpgGotoPeer('sec-flash')">来源①</a>：文晔居首、我司第二；<b>我司增速 +108% 为 TOP2 中最快</b>。战略分化：文晔/我司拼 AI 服务器与存储（毛利偏低）、艾睿深耕工业车规（高毛利）、安富利布局航空航天。<b>HR 含义：</b>增速最快的对手（文晔、中电港）正高速扩招，同口径关键岗（FAE/PM/大客户销售）的薪酬与机会须保持竞争力；外部在招渠道我司仅 5 vs 同业 29–76，落差需尽快补齐。同行打法与借鉴判断见 05；完整快讯点右上「看同行详情」。</div>
+  </div>
+
+  <div class="attr-panel">
+    <h4><span class="ic">🔍</span>离职原因前瞻研判 · 结构性证据与干预边界</h4>
+    <p class="bsub">离职数字固定取内部资料对比报告（127 人 / 6.09%），本节只做<b>结构性研判</b>、不改口径、不提供人数点预测。离职原因是<b>事后标签</b>，只能解释已发生的流失、不能预测谁会离职；经红队复核，凡涉及「挽回几人 / 明年占比 / 风险倍数 / 不普调」的断言均已降级或删除。</p>
+    <div class="attr-grid">
+      <div class="attr-card">
+        <div class="ac-h"><span class="ac-n">A</span><span class="ac-t">可干预性研判</span><span class="ac-c">给定口径高 / 情景低</span></div>
+        <div class="ac-b">报告定版 127 人中，<b>94 条有列名原因（74.0%）、33 条未细分（26.0%）</b>。94 条中：家庭因素 27（28.7%）、「寻求突破/更好机会/薪资太低」33（35.1%）、资遣 34（36.2%）。分类为分析性归因，非数据原生字段。</div>
+        <div class="ac-a"><b>边界：</b>不估算「可挽回几人」——覆盖不等于挽回，家庭标签无法前瞻识别干预对象，无对照组与效应估计。行动：家庭友好政策<b>小范围试点 + 留对照组</b>；内部流动针对在岗同类人群；资遣归组织调整，不计留才 KPI。</div>
+      </div>
+      <div class="attr-card">
+        <div class="ac-h"><span class="ac-n">B</span><span class="ac-t">原因结构 · 历史事实</span><span class="ac-c">低–中</span></div>
+        <div class="ac-b">清册 A05-CN 口径（n=292/298/182）资遣占比 <b>16.1% → 25.5% → 25.8%</b>，先升后平；家庭 19.5/16.1/17.6%、更好机会 13.0/12.4/8.2%、寻求突破 13.7/8.7/12.6% 均无稳定方向。清册结构与报告 94 条方向大体接近，<b>但分母与年份不一致，仅作方向性参考、不构成独立验证</b>。</div>
+        <div class="ac-a"><b>不预测：</b>资遣受组织调整脉冲驱动、2024 与 2025 近乎持平，检验经多重比较校正后不再显著；2026 清册仅 1–4 月且字段口径变更。故<b>不提供 2027 人数或占比预测</b>，只保留历史结构陈述。</div>
+      </div>
+      <div class="attr-card">
+        <div class="ac-h"><span class="ac-n">C</span><span class="ac-t">流失特征 · 方向性关联</span><span class="ac-c">年资中 / 年龄中–低</span></div>
+        <div class="ac-b">清册仅含事件记录、无在职对照，<b>不能单独建模</b>。改用同目录逐月在册名册作分母：离职比例随年资上升而下降（<b>&lt;1 年组最高、10 年+ 最低</b>），2024 年同向；年龄 &lt;30 组偏高，但分层复核显示<b>年龄效应部分由年资混杂</b>。</div>
+        <div class="ac-a"><b>降级说明：</b>以单月存量作分母、全年离职作分子，年内入职又离职者未入分母，<b>&lt;1 年组比例被系统性高估</b>；22.7% 事件未能与名册关联。精确率值待逐月人时分母重算，当前只保留方向性结论。离职原因是事后标签，<b>不作预测输入</b>。</div>
+      </div>
+    </div>
+    <details class="exec-fold"><summary>展开研判明细表、方法边界与待补数据</summary><div class="exec-fold-body">
+      <div class="gp-src" style="margin-top:4px;"><b>表 A · 94 条已列名原因的三分法</b>（分母＝94，非 127；其余 33 条未细分不可拆分）</div>
+      <table class="attr-tbl" style="width:100%;border-collapse:collapse;font-size:11px;margin-top:6px;">
+        <tr><th>类别</th><th>归入原因</th><th>人数</th><th>占 94</th><th>管理含义</th></tr>
+        <tr><td>可管理干预</td><td>家庭因素</td><td>27</td><td>28.7%</td><td>试点家庭友好政策，留对照组；试点前不估算挽回人数</td></tr>
+        <tr><td>市场 / 个人选择</td><td>寻求突破 17 + 更好机会 14 + 薪资太低 2</td><td>33</td><td>35.1%</td><td>针对<b>在岗同类人群</b>试内部流动；薪资 2 条不足以支持或否定普调</td></tr>
+        <tr><td>公司决定</td><td>资遣</td><td>34</td><td>36.2%</td><td>归组织调整管理，不计入留才 KPI</td></tr>
+        <tr><td>未细分</td><td>报告未列明</td><td>33</td><td>—</td><td>26.0%（占 127）为最大信息盲区，优先补编码</td></tr>
+      </table>
+      <div class="gp-src" style="margin-top:10px;"><b>表 B · 清册历史结构（A05-CN，2023/2024/2025，n=292/298/182；占比口径）</b></div>
+      <table class="attr-tbl" style="width:100%;border-collapse:collapse;font-size:11px;margin-top:6px;">
+        <tr><th>原因</th><th>2023</th><th>2024</th><th>2025</th><th>方向判断</th><th>强度</th></tr>
+        <tr><td>资遣</td><td>16.1%（47）</td><td>25.5%（76）</td><td>25.8%（47）</td><td>先升后平；仅历史陈述，不外推</td><td>低–中</td></tr>
+        <tr><td>家庭因素</td><td>19.5%（57）</td><td>16.1%（48）</td><td>17.6%（32）</td><td>不够，不做外推</td><td>低</td></tr>
+        <tr><td>更好机会</td><td>13.0%（38）</td><td>12.4%（37）</td><td>8.2%（15）</td><td>下降不显著，不做外推</td><td>低</td></tr>
+        <tr><td>寻求突破</td><td>13.7%（40）</td><td>8.7%（26）</td><td>12.6%（23）</td><td>U 形，不做外推</td><td>低</td></tr>
+      </table>
+      <div class="gp-src" style="margin-top:10px;"><b>表 C · 年资分层方向（描述性，非模型）</b>：分母＝2025-01 在册 2,209 人，年内关联离职 133 人（关联率 77.3%）；与 2024 同口径方向一致。因存量/流量错配与未关联 22.7%，<b>不列精确率值与风险倍数</b>，须以逐月人时分母重算后再定。</div>
+      <div class="attr-red"><b>方法边界（红队裁决）：</b>① 把假设覆盖率换算成<b>具体挽回人数</b>——覆盖≠挽回、无对照与效应估计，<b>该换算已删除，不得写入 KPI 或人力补充计划</b>；② 由三年占比<b>外推明年走势</b>——观测点过少且资遣属间歇性脉冲，<b>改为历史结构陈述</b>；③ 以单月存量分母计算<b>新人流失率与风险倍数</b>——分母硬伤未修复，<b>相关数值退出高管正文</b>；④ 由面谈中少量薪资申报<b>推断普调结论</b>——存在系统性低报与未细分项，<b>改为「数据不足以支持或否定该决策」</b>。<br><b>待补数据：</b>名册与清册按工号稳定关联规则、特征取事件前快照、逐月人时分母、2026 完整原因字段与 33 条未细分编码。</div>
+    </div></details>
+    <div class="gp-src">责任人 / 时限：家庭友好试点 → HRBP + C&amp;B，Q4 出试点方案并设对照组；内部流动试点 → HRD + BU HRBP，Q4；补齐未细分 33 条编码 → HR 数位中心，本季规范离职面谈字段。本节经数据分析专家团红队复核（打回 4 项、降级 6 项后放行）；数据供决策参考、非终决策。</div>
   </div>
 
   <h3 class="exec-h3">02 &nbsp;现状 SWOT</h3>
