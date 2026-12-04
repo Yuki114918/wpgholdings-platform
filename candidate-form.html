@@ -88,6 +88,28 @@
     padding:10px 18px;border-radius:8px;font-size:14px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s}
   .toast.show{opacity:1}
   .foot{margin-top:20px;text-align:center;font-size:12px;color:var(--muted)}
+  /* 填写记录面板 */
+  .btn-rec{background:#FFF4E5;color:#B26A00;border:1px solid #F0D9A8}
+  .modal-mask{position:fixed;inset:0;background:rgba(15,30,50,.45);z-index:120;display:flex;align-items:flex-start;justify-content:center;padding:42px 14px;overflow:auto}
+  .modal{background:#fff;border-radius:12px;width:100%;max-width:1040px;box-shadow:0 16px 48px rgba(0,30,70,.28);overflow:hidden}
+  .modal-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff}
+  .modal-hd h3{margin:0;font-size:17px}
+  .modal-x{border:none;background:rgba(255,255,255,.2);color:#fff;width:30px;height:30px;border-radius:6px;font-size:16px;cursor:pointer}
+  .modal-bd{padding:16px 18px 22px}
+  .rec-notice{background:var(--warn-bg);border:1px solid #F0D9A8;color:#7A5200;border-radius:8px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;line-height:1.7}
+  .rec-stats{background:#F7F9FC;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:13px}
+  .stat-line{margin:3px 0;line-height:1.7}
+  .rec-empty{color:var(--muted);font-size:13px}
+  .rec-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .rec-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:420px}
+  table.rec-table{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+  table.rec-table th,table.rec-table td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+  table.rec-table th{background:var(--brand-soft);color:var(--brand);position:sticky;top:0;z-index:1}
+  table.rec-table tr:hover td{background:#FAFCFE}
+  .rec-link{border:none;background:none;color:var(--brand-2);cursor:pointer;padding:0;font-size:12.5px;text-decoration:underline;font-family:inherit}
+  .rec-del{border:none;background:none;color:#C0392B;cursor:pointer;padding:0;font-size:12.5px;text-decoration:underline;font-family:inherit}
+  .rec-detail{margin-top:14px;background:#F7F9FC;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:12.5px;max-height:300px;overflow:auto}
+  .rec-detail pre{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit}
   @media(max-width:640px){
     .grid,.grid.c3{grid-template-columns:1fr}
     header.top h1{font-size:19px}
@@ -95,7 +117,7 @@
   }
   @media print{
     body{background:#fff}
-    .bar,.mailrow,.notice,.rowact,.toast{display:none !important}
+    .bar,.mailrow,.notice,.rowact,.toast,.modal-mask{display:none !important}
     details.sec{border:1px solid #999;box-shadow:none;break-inside:avoid}
     details.sec>summary{background:#fff;border-bottom:1px solid #999}
     details.sec>summary::before{display:none}
@@ -378,9 +400,40 @@
     <button type="button" class="btn btn-line" onclick="copyAll()">复制全文</button>
     <button type="button" class="btn btn-line" onclick="sendMail()">发邮件给 HR</button>
     <button type="button" class="btn btn-line" onclick="window.print()">打印</button>
+    <button type="button" class="btn btn-rec" onclick="openRecords()">填写记录</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
+
+<!-- 填写记录面板（本机保存，供后期分析） -->
+<div class="modal-mask" id="recModal" style="display:none">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3>填写记录 · 本机保存（供后期分析）</h3>
+      <button type="button" class="modal-x" onclick="closeRecords()" title="关闭">✕</button>
+    </div>
+    <div class="modal-bd">
+      <div class="rec-notice">
+        <b>说明：</b>每次点「✓ 检查并提交」都会自动在本机浏览器留一笔记录，可查看、删除或导出分析总表。
+        这些记录<b>只存在当前这台设备的浏览器</b>，不会上传服务器；换设备、清除浏览器数据或换无痕窗口都会看不到。
+        请定期点「导出分析总表」下载 CSV 备份，汇集后即可用 Excel 做透视/统计分析。
+      </div>
+      <div class="rec-stats" id="recStats"></div>
+      <div class="rec-tools">
+        <button type="button" class="btn btn-primary" onclick="exportRecordsCSV()">导出分析总表 CSV</button>
+        <button type="button" class="btn btn-ghost" onclick="renderRecords()">刷新列表</button>
+        <button type="button" class="btn btn-del" onclick="clearRecords()">清空全部记录</button>
+      </div>
+      <div class="rec-table-wrap">
+        <table class="rec-table">
+          <thead><tr><th>#</th><th>记录时间</th><th>姓名</th><th>应聘职务</th><th>填表日期</th><th>性别</th><th>最高学历</th><th>联络电话</th><th>操作</th></tr></thead>
+          <tbody id="recTbody"></tbody>
+        </table>
+      </div>
+      <div id="recDetail" style="display:none"></div>
+    </div>
+  </div>
+</div>
 
 <script>
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2200)}
@@ -421,7 +474,7 @@ var SIMPLE=['签名','面试主管','分机','中文姓名','英文姓名','应�
 '被辞退','被辞退说明','劳动纠纷','劳动纠纷说明','希望待遇','可上班日期','第一次面谈评语','一面主谈人','一面日期','第二次面谈评语','二面主谈人','二面日期'];
 function val(nm){
   var els=document.getElementsByName(nm); if(!els.length) return '';
-  var out=[]; Array.prototype.forEach.call(els,function(e){if(e.type==='checkbox'){if(e.checked)out.push(e.value)}else if(e.value&&e.value.trim())out.push(e.value.trim())});
+  var out=[]; Array.prototype.forEach.call(els,function(e){if(e.type==='checkbox'||e.type==='radio'){if(e.checked)out.push(e.value)}else if(e.value&&e.value.trim())out.push(e.value.trim())});
   return out.join('、');
 }
 function collect(){
@@ -450,7 +503,9 @@ function check(){
 function submitForm(){
   if(!check())return;
   var d=collect();
-  toast('✓ 已检查通过，共填写 '+Object.keys(d).length+' 项。请点「导出 Excel」或「发邮件给 HR」提交');
+  var saved=saveRecord(d);
+  if(saved) toast('✓ 已检查通过并保存填写记录（本机）。请点「导出 Excel」或「发邮件给 HR」提交');
+  else toast('✓ 已检查通过，共填写 '+Object.keys(d).length+' 项。请点「导出 Excel」或「发邮件给 HR」提交');
 }
 function rowsForExcel(d){
   var rows=[['应征人员基本资料表','']];
@@ -510,6 +565,174 @@ function sendMail(){
 // 记住 HR 邮箱
 try{document.getElementById('hrEmail').value=localStorage.getItem('wpg_hr_email')||''}catch(e){}
 document.getElementById('hrEmail').addEventListener('change',function(){try{localStorage.setItem('wpg_hr_email',this.value.trim())}catch(e){}});
+
+/* ============ 填写记录（本机 localStorage · 供后期分析） ============ */
+var REC_KEY='wpg_candidate_records_v1';
+function loadRecords(){
+  try{var a=JSON.parse(localStorage.getItem(REC_KEY)||'[]');return Array.isArray(a)?a:[]}
+  catch(e){return []}
+}
+function persistRecords(recs){
+  try{localStorage.setItem(REC_KEY,JSON.stringify(recs));return true}
+  catch(e){toast('本机存储空间已满，请先「导出分析总表」并清理旧记录');return false}
+}
+// 提交时自动存一笔
+function saveRecord(d){
+  d=d||collect();
+  var recs=loadRecords();var now=new Date();
+  var rec={
+    id:now.getTime()+'-'+Math.random().toString(36).slice(2,7),
+    createdAt:now.toISOString(),
+    name:d['中文姓名']||'',
+    job:d['应聘职务']||'',
+    fillDate:d['填表日期']||'',
+    gender:d['性别']||'',
+    education:d['最高学历']||'',
+    phone:d['联络电话']||'',
+    data:d
+  };
+  recs.unshift(rec);
+  return persistRecords(recs)?rec:null;
+}
+function fmtTime(iso){
+  try{var d=new Date(iso);return d.toLocaleString('zh-CN',{hour12:false})}catch(e){return iso||''}
+}
+function openRecords(){renderRecords();document.getElementById('recModal').style.display='flex'}
+function closeRecords(){document.getElementById('recModal').style.display='none';document.getElementById('recDetail').style.display='none'}
+document.getElementById('recModal').addEventListener('click',function(e){if(e.target===this)closeRecords()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeRecords()});
+
+function countBy(recs,field){
+  var m={};recs.forEach(function(r){var k=r[field]||'未填';m[k]=(m[k]||0)+1});
+  var ks=Object.keys(m).sort(function(a,b){return m[b]-m[a]});
+  return ks.length?ks.map(function(k){return k+' '+m[k]}).join('、'):'—';
+}
+function renderStats(recs){
+  var el=document.getElementById('recStats');
+  if(!recs.length){el.innerHTML='<div class="rec-empty">目前还没有填写记录。填完表单点「✓ 检查并提交」，就会自动留一笔在这里。</div>';return}
+  el.innerHTML=
+    '<div class="stat-line"><b>累计记录：</b>'+recs.length+' 笔　<b>最近填写：</b>'+fmtTime(recs[0].createdAt)+'</div>'+
+    '<div class="stat-line"><b>应聘职务分布：</b>'+countBy(recs,'job')+'</div>'+
+    '<div class="stat-line"><b>学历分布：</b>'+countBy(recs,'education')+'</div>'+
+    '<div class="stat-line"><b>性别分布：</b>'+countBy(recs,'gender')+'</div>'+
+    '<div class="stat-line"><b>填表日期分布：</b>'+countBy(recs,'fillDate')+'</div>';
+}
+function renderRecords(){
+  var recs=loadRecords();renderStats(recs);
+  var tb=document.getElementById('recTbody');tb.innerHTML='';
+  if(!recs.length){
+    tb.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px">暂无记录</td></tr>';
+    return;
+  }
+  recs.forEach(function(r,i){
+    var tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td>'+(i+1)+'</td>'+
+      '<td>'+fmtTime(r.createdAt)+'</td>'+
+      '<td>'+(r.name||'—')+'</td>'+
+      '<td>'+(r.job||'—')+'</td>'+
+      '<td>'+(r.fillDate||'—')+'</td>'+
+      '<td>'+(r.gender||'—')+'</td>'+
+      '<td>'+(r.education||'—')+'</td>'+
+      '<td>'+(r.phone||'—')+'</td>'+
+      '<td><button class="rec-link" onclick="viewRecord(\''+r.id+'\')">查看</button>　'+
+      '<button class="rec-del" onclick="deleteRecord(\''+r.id+'\')">删除</button></td>';
+    tb.appendChild(tr);
+  });
+}
+function viewRecord(id){
+  var recs=loadRecords();var r=null;
+  for(var i=0;i<recs.length;i++){if(recs[i].id===id){r=recs[i];break}}
+  if(!r)return;
+  var box=document.getElementById('recDetail');
+  box.innerHTML='<div style="margin-bottom:8px;color:var(--brand);font-weight:700">记录详情 · '+fmtTime(r.createdAt)+'　'+
+    '<button class="rec-link" onclick="document.getElementById(\'recDetail\').style.display=\'none\'">收起</button></div>'+
+    '<pre>'+escapeHtml(plainText(r.data))+'</pre>';
+  box.style.display='block';
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function deleteRecord(id){
+  if(!confirm('确定删除这笔填写记录？'))return;
+  persistRecords(loadRecords().filter(function(x){return x.id!==id}));
+  document.getElementById('recDetail').style.display='none';
+  renderRecords();toast('已删除该笔记录');
+}
+function clearRecords(){
+  if(!confirm('确定清空全部填写记录？此操作不可恢复，建议先「导出分析总表」备份。'))return;
+  persistRecords([]);
+  document.getElementById('recDetail').style.display='none';
+  renderRecords();toast('已清空全部记录');
+}
+
+// 导出分析总表：一笔一行、字段成列，便于 Excel 透视/统计
+function exportRecordsCSV(){
+  var recs=loadRecords();
+  if(!recs.length){toast('还没有记录可导出');return}
+  var cols=[
+    ['记录ID','id'],['记录时间','createdAt'],['姓名','name'],['应聘职务','job'],['填表日期','fillDate'],
+    ['性别','gender'],['出生年月日','birth'],['年龄','age'],['最高学历','education'],['毕业年份','gradYear'],
+    ['英语程度','english'],['学历性质','eduType'],['婚姻状况','marital'],['健康状况','health'],
+    ['联络电话','phone'],['E-mail','email'],['通讯地址','addr'],['希望待遇','hopePay'],['可上班日期','onboard'],
+    ['工作段数','workCount'],['最近公司','lastCo'],['最近职称','lastTitle'],['工作经历摘要','workSummary'],
+    ['最高学历学校','eduSchool'],['计算机技能','computer'],['公司内亲友','relatives'],['被辞退','dismissed'],
+    ['劳动纠纷','dispute'],['填表人签名','submitter'],['面试主管','interviewer'],['一面主谈人','i1who'],
+    ['一面日期','i1date'],['第一次面谈评语','i1'],['二面主谈人','i2who'],['二面日期','i2date'],['第二次面谈评语','i2']
+  ];
+  function getVal(r,key){
+    var d=r.data||{};
+    if(key==='birth')return d['出生年月日']||'';
+    if(key==='age'){
+      if(!d['出生年月日'])return '';
+      var b=new Date(d['出生年月日']),n=new Date();
+      if(isNaN(b.getTime()))return '';
+      var a=n.getFullYear()-b.getFullYear();
+      if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;
+      return a>=0&&a<120?a:'';
+    }
+    if(key==='gradYear')return d['毕业年份']||'';
+    if(key==='english')return d['英语程度']||'';
+    if(key==='eduType')return d['学历性质']||'';
+    if(key==='marital')return d['婚姻状况']||'';
+    if(key==='health')return d['健康状况']==='是'?('是：'+(d['健康状况说明']||'')):(d['健康状况']||'');
+    if(key==='addr')return d['通讯地址']||'';
+    if(key==='hopePay')return d['希望待遇']||'';
+    if(key==='onboard')return d['可上班日期']||'';
+    if(key==='workCount')return (d['_工作']||[]).length;
+    if(key==='lastCo'){var w=d['_工作']||[];return w.length?(w[0].work_co||''):''}
+    if(key==='lastTitle'){var w2=d['_工作']||[];return w2.length?(w2[0].work_title||''):''}
+    if(key==='workSummary')return (d['_工作']||[]).map(function(w){return [w.work_s,w.work_e,w.work_co,w.work_title].filter(Boolean).join(' ')}).join('；');
+    if(key==='eduSchool'){var e=d['_教育']||[];return e.length?(e[0].edu_sch||''):''}
+    if(key==='computer')return (d['计算机应用']||'')+(d['计算机其它']?('、'+d['计算机其它']):'');
+    if(key==='relatives')return d['公司内亲友']==='有'?('有：'+(d['亲友姓名']||'')+'（'+(d['亲友关系']||'')+'）'):(d['公司内亲友']||'');
+    if(key==='dismissed')return d['被辞退']==='是'?('是：'+(d['被辞退说明']||'')):(d['被辞退']||'');
+    if(key==='dispute')return d['劳动纠纷']==='是'?('是：'+(d['劳动纠纷说明']||'')):(d['劳动纠纷']||'');
+    if(key==='submitter')return d['签名']||'';
+    if(key==='interviewer')return d['面试主管']||'';
+    if(key==='i1who')return d['一面主谈人']||'';
+    if(key==='i1date')return d['一面日期']||'';
+    if(key==='i1')return d['第一次面谈评语']||'';
+    if(key==='i2who')return d['二面主谈人']||'';
+    if(key==='i2date')return d['二面日期']||'';
+    if(key==='i2')return d['第二次面谈评语']||'';
+    if(key==='createdAt')return fmtTime(r.createdAt);
+    return r[key]||'';
+  }
+  var header=cols.map(function(c){return c[0]});
+  var rows=recs.map(function(r){
+    return cols.map(function(c){
+      var v=String(getVal(r,c[1])==null?'':getVal(r,c[1]));
+      if(/^[=+\-@]/.test(v))v="'"+v;   // 防止 Excel 公式注入
+      return v;
+    });
+  });
+  var csv='\ufeff'+[header].concat(rows).map(function(row){return row.map(csvCell).join(',')}).join('\r\n');
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='应征填写记录_分析总表_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  toast('✓ 已导出 '+recs.length+' 笔记录，可用 Excel 透视分析');
+}
 </script>
 </body>
 </html>
