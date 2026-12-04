@@ -4744,21 +4744,27 @@ function monthlyFilterNote() {
 
 async function wpgLoadMonthly() {
   async function tryLoad(name, validate) {
-    for (var b = 0; b < DATA_BASES.length; b++) {
-      for (var attempt = 0; attempt < 2; attempt++) {
-        try {
-          var u = DATA_BASES[b] + name + (name.indexOf('?') < 0 ? '?' : '&') + 'dv=' + DATA_VER;
-          if (attempt > 0) u = wpgCacheBust(u);
-          var js = await wpgFetchData(u, attempt === 0 ? 20000 : 45000);
-          var sc = document.createElement('script'); sc.textContent = js; document.head.appendChild(sc);
-          if (validate && !validate()) { continue; }  // 解密成功但内容过期/旧格式 → 试下一源
-          return true;
-        } catch (e) { /* 解密/网络失败 → 试下一源 */ }
+    // 候选文件名：优先带版本的新路径（绕开 CDN 旧快照），失败再回退旧文件名
+    var names = [name];
+    if (name.indexOf('-v2.js.enc') > 0) names.push(name.replace('-v2.js.enc', '.js.enc'));
+    for (var ni = 0; ni < names.length; ni++) {
+      for (var b = 0; b < DATA_BASES.length; b++) {
+        for (var attempt = 0; attempt < 2; attempt++) {
+          try {
+            var u = DATA_BASES[b] + names[ni] + (names[ni].indexOf('?') < 0 ? '?' : '&') + 'dv=' + DATA_VER;
+            if (attempt > 0) u = wpgCacheBust(u);
+            var js = await wpgFetchData(u, attempt === 0 ? 20000 : 45000);
+            // 注入后校验；旧快照若通过会被 validate 拒绝并继续下一源（新文件名优先，正常不会命中）
+            var sc = document.createElement('script'); sc.textContent = js; document.head.appendChild(sc);
+            if (validate && !validate()) { continue; }  // 解密成功但内容过期/旧格式 → 试下一源
+            return true;
+          } catch (e) { /* 解密/网络失败 → 试下一源 */ }
+        }
       }
     }
     return false;
   }
-  var ok = await tryLoad('monthly-metrics.js.enc', function () {
+  var ok = await tryLoad('monthly-metrics-v2.js.enc', function () {
     var m = window.MONTHLY_METRICS;
     if (!Array.isArray(m) || m.length < 50) return false;
     var last = m[m.length - 1];
@@ -4766,7 +4772,7 @@ async function wpgLoadMonthly() {
     return !!(last && last.headcount != null && last.supConv && last.groups && last.subRegion && last.gStruct && last.genBand && last.subRegionStruct && last.regionStruct && last.zhiXiStruct);
   });
   if (!ok) return false;
-  await tryLoad('monthly-move.js.enc', function () {
+  await tryLoad('monthly-move-v2.js.enc', function () {
     var mv = window.MONTHLY_MOVE;
     // 语义守卫：旧快照近期明细无 gen 字段，判为过期强制穿透到新鲜源
     var ev = (mv && mv.recentEvents) || [];
