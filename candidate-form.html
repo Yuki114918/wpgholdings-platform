@@ -21,7 +21,7 @@
   .wrap{max-width:920px;margin:0 auto;padding:18px 14px 120px}
   header.top{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;
     border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-  header.top .logo{width:118px;height:auto;background:#fff;border-radius:6px;padding:6px;margin-bottom:12px;display:block}
+  header.top .logo{width:110px;height:auto;border-radius:12px;padding:0;margin-bottom:12px;display:block}
   header.top h1{margin:0;font-size:22px;letter-spacing:.5px}
   header.top .sub{margin:6px 0 0;font-size:13px;opacity:.9}
   .notice{background:var(--warn-bg);border:1px solid #F0D9A8;color:#7A5200;border-radius:var(--radius);
@@ -113,6 +113,83 @@
   .rec-del{border:none;background:none;color:#C0392B;cursor:pointer;padding:0;font-size:12.5px;text-decoration:underline;font-family:inherit}
   .rec-detail{margin-top:14px;background:#F7F9FC;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:12.5px;max-height:300px;overflow:auto}
   .rec-detail pre{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit}
+  /* DISC 问卷与结果 */
+  .lock-banner{background:#E8F5EC;border:1px solid #A9D6BC;color:#1B7A43;border-radius:var(--radius);
+    padding:12px 16px;margin:14px 0;font-size:13.5px;font-weight:600}
+  .disc-note{background:#F7F9FC;border:1px dashed var(--line);border-radius:6px;padding:10px 12px;
+    font-size:12.5px;color:var(--muted);margin-bottom:14px;line-height:1.7}
+  .disc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .disc-card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff}
+  .disc-card.invalid{border-color:#C0392B;background:#FFF7F6}
+  .disc-card h4{margin:0 0 8px;font-size:14px;color:var(--brand)}
+  .disc-opt{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+  .disc-opt span{flex:1}
+  .disc-opt select{width:76px;flex:none;padding:5px 6px;font-size:13px}
+  .disc-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+  .disc-result{margin-top:18px;border:1px solid #A9D6BC;border-radius:10px;background:#F6FCF8;overflow:hidden}
+  .disc-result-hd{background:#1B7A43;color:#fff;padding:10px 14px;font-weight:700;font-size:14px}
+  .disc-result-body{padding:14px;display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+  .disc-result svg{width:100%;height:auto;max-width:520px}
+  .disc-summary{font-size:13px;line-height:1.8;color:#24425E}
+  .disc-summary .type{font-size:20px;font-weight:800;color:var(--brand);margin-bottom:6px}
+  .disc-summary .sub{color:var(--muted);font-size:12px;margin-top:8px}
+  .disc-score-tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+  .disc-score-tbl td,.disc-score-tbl th{border:1px solid var(--line);padding:4px 8px;text-align:center}
+  .disc-score-tbl th{background:#E8F1F9;color:var(--brand)}
+  .locked input,.locked select,.locked textarea,.locked button{opacity:.85;cursor:not-allowed}
+  /* 角色视图 / 面试评估表 */
+  .rolebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);
+    border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .rolebar .rb-title{font-weight:700;color:var(--brand);font-size:14px;margin-right:4px}
+  .rolebar .rb-btn{border:1px solid var(--line);background:#F7F9FC;color:var(--muted);border-radius:20px;
+    padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600}
+  .rolebar .rb-btn.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .rolebar .rb-hint{margin-left:auto;font-size:12px;color:var(--muted)}
+  .eval-record-btn{margin-left:auto;background:#FFF4E5;color:#B26A00;border:1px solid #F0D9A8;border-radius:20px;
+    padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600}
+  body[data-role="hr"] .role-cand,body[data-role="manager"] .role-cand{display:none !important}
+  body[data-role="candidate"] #evalWrap{display:none !important}
+  body[data-role="manager"] .eval-hr-only{display:none !important}
+  body[data-role="hr"] .eval-manager-only{display:none !important}
+  body[data-role="manager"] .eval-locked input,
+  body[data-role="manager"] .eval-locked select,
+  body[data-role="manager"] .eval-locked textarea{background:#F7F9FC;color:#44515E}
+  .eval-head{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border-radius:var(--radius);
+    padding:18px 22px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .eval-head h1{margin:0 0 4px;font-size:21px}
+  .eval-head p{margin:0;font-size:13px;opacity:.92}
+  .eval-step{background:var(--brand-soft);border:1px solid #C9DDEE;border-radius:8px;padding:10px 14px;
+    font-size:13px;color:#24425E;margin-bottom:14px;line-height:1.8}
+  .eval-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;
+    box-shadow:var(--shadow);overflow:hidden}
+  .eval-card>h3{margin:0;padding:12px 18px;background:var(--brand-soft);color:var(--brand);font-size:15px;
+    border-bottom:1px solid var(--line)}
+  .eval-body{padding:16px 18px}
+  .ev-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 16px}
+  .ev-grid .fld.full{grid-column:1/-1}
+  .ev-grid .fld.span2{grid-column:span 2}
+  .ev-note{font-size:12px;color:var(--muted);margin-top:6px}
+  .ev-tag{display:inline-block;background:#E8F1F9;color:var(--brand);border-radius:4px;padding:1px 8px;font-size:11px;margin-left:6px}
+  table.eval-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.eval-tbl th,table.eval-tbl td{border:1px solid var(--line);padding:7px 8px;vertical-align:top}
+  table.eval-tbl th{background:var(--brand-soft);color:var(--brand);font-weight:600;text-align:center}
+  table.eval-tbl td.q{color:#44515E;line-height:1.6}
+  table.eval-tbl td.score{text-align:center;white-space:nowrap}
+  table.eval-tbl select{padding:4px 5px;font-size:12px;width:auto;min-width:66px}
+  .ev-recommend{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .codearea{width:100%;min-height:90px;font-family:Consolas,monospace;font-size:11px;word-break:break-all}
+  .ev-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .ev-result{background:#F6FCF8;border:1px solid #A9D6BC;border-radius:8px;padding:12px 14px;margin-top:14px;font-size:13px;color:#1B7A43}
+  @media(max-width:760px){.ev-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.rolebar .rb-hint{margin-left:0;width:100%}}
+  @media(max-width:640px){.ev-grid{grid-template-columns:1fr}}
+  @media print{
+    .rolebar,.bar,.mailrow,.notice,.rowact,.toast,.modal-mask,.ev-actions,.lock-banner{display:none !important}
+    body[data-role="hr"] .role-cand,body[data-role="manager"] .role-cand{display:none !important}
+  }
+  @media(max-width:640px){
+    .disc-grid,.disc-result-body{grid-template-columns:1fr}
+  }
   @media(max-width:640px){
     .grid,.grid.c3{grid-template-columns:1fr}
     header.top h1{font-size:19px}
@@ -131,24 +208,36 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <img class="logo" src="ihr-logo.png" alt="WPG 大联大">
+  <div class="rolebar">
+    <span class="rb-title">作业角色：</span>
+    <button type="button" class="rb-btn on" data-role-btn="candidate" onclick="setRole('candidate')">① 候选人填写</button>
+    <button type="button" class="rb-btn" data-role-btn="hr" onclick="setRole('hr')">② HR 补录／派送</button>
+    <button type="button" class="rb-btn" data-role-btn="manager" onclick="setRole('manager')">③ 主管评核</button>
+    <button type="button" class="eval-record-btn" onclick="openRecords()">填写记录 / 导出比对总表</button>
+    <span class="rb-hint">同一页面三种角色视图，记录均保存在本机浏览器</span>
+  </div>
+  <header class="top role-cand">
+    <img class="logo" src="xiao-i-logo.png" alt="小 I · HR 智能助理">
     <h1>应征人员基本资料表</h1>
     <p class="sub">大联大控股（中国大陆地区）· 线上填写版 · 个人信息保护告知书见文末</p>
   </header>
 
-  <div class="notice">
+  <div class="notice role-cand">
     <b>个人信息提示：</b>本表单在您本机浏览器中填写，<b>填写内容不会自动上传到任何服务器</b>。填完后请点击底部「导出 Excel」或「发邮件给 HR」提交。相片仅在本机预览，不会外传。
   </div>
 
-  <div class="mailrow">
+  <div class="lock-banner role-cand" id="lockBanner" style="display:none">
+    🔒 本份表单已完成 DISC 问卷并生成结果，内容已锁定不可修改。如需为下一位候选人填写，请点底部「开始下一位」（已保存的记录与结果不会删除）。
+  </div>
+
+  <div class="mailrow role-cand">
     <label>HR 收件邮箱：</label>
     <input type="email" id="hrEmail" list="hrEmails" placeholder="可下拉选择招聘 HR，或手动填写邮箱" autocomplete="off">
     <datalist id="hrEmails"></datalist>
     <span style="color:var(--muted)">（在下方选「招聘窗口 HR」会自动带入；仅保存在本机）</span>
   </div>
 
-  <form id="cform" autocomplete="on">
+  <form id="cform" class="role-cand" autocomplete="on">
 
   <!-- 声明 -->
   <details class="sec" open>
@@ -209,41 +298,41 @@
 
   <!-- 学历与状态 -->
   <details class="sec">
-    <summary>三、学历与个人状态</summary>
+    <summary>三、学历与个人状态 <span class="badge">本区块均为必填</span></summary>
     <div class="sec-body">
       <div class="grid">
-        <div class="fld"><label>最高学历</label><input type="text" name="最高学历" placeholder="如：本科／硕士／大专"></div>
-        <div class="fld"><label>学历证号码</label><input type="text" name="学历证号码"></div>
-        <div class="fld"><label>毕业年份</label><input type="text" name="毕业年份" placeholder="如：2024"></div>
-        <div class="fld"><label>英语程度</label><input type="text" name="英语程度" placeholder="如： CET-6／可读写／流利"></div>
+        <div class="fld"><label>最高学历 <span class="req">*</span></label><input type="text" name="最高学历" placeholder="如：本科／硕士／大专" required></div>
+        <div class="fld"><label>学历证号码 <span class="req">*</span></label><input type="text" name="学历证号码" required></div>
+        <div class="fld"><label>毕业年份 <span class="req">*</span></label><input type="text" name="毕业年份" placeholder="如：2024" required></div>
+        <div class="fld"><label>英语程度 <span class="req">*</span></label><input type="text" name="英语程度" placeholder="如： CET-6／可读写／流利" required></div>
       </div>
-      <div class="legend" style="margin-top:14px">学历性质</div>
-      <div class="inline">
+      <div class="legend" style="margin-top:14px">学历性质 <span class="req">*</span></div>
+      <div class="inline" data-reqgroup="学历性质">
         <label><input type="radio" name="学历性质" value="普通高等教育"> 普通高等教育</label>
         <label><input type="radio" name="学历性质" value="高等教育自学考试"> 高等教育自学考试</label>
         <label><input type="radio" name="学历性质" value="成人教育"> 成人教育（远程／电大／函授／夜大）</label>
         <label><input type="radio" name="学历性质" value="民办教育"> 民办教育</label>
       </div>
-      <div class="legend">健康状况 — 是否存在传染病、遗传病、精神病等疾病或者其他病史</div>
-      <div class="inline">
+      <div class="legend">健康状况 — 是否存在传染病、遗传病、精神病等疾病或者其他病史 <span class="req">*</span></div>
+      <div class="inline" data-reqgroup="健康状况">
         <label><input type="radio" name="健康状况" value="否"> 否</label>
         <label><input type="radio" name="健康状况" value="是"> 是（请说明）</label>
         <input type="text" name="健康状况说明" placeholder="若为是，请简述" style="max-width:260px">
       </div>
-      <div class="legend">婚姻状况</div>
-      <div class="inline">
+      <div class="legend">婚姻状况 <span class="req">*</span></div>
+      <div class="inline" data-reqgroup="婚姻状况">
         <label><input type="radio" name="婚姻状况" value="未婚"> 未婚</label>
         <label><input type="radio" name="婚姻状况" value="已婚"> 已婚</label>
         <label><input type="radio" name="婚姻状况" value="已婚怀孕"> 已婚，并有 <input type="number" name="怀孕月数" min="0" max="12" style="width:56px;display:inline-block;padding:4px"> 个月身孕</label>
         <label><input type="radio" name="婚姻状况" value="已婚已育"> 已婚已育</label>
       </div>
-      <div class="legend">行为状况</div>
-      <div class="inline">
+      <div class="legend">行为状况 <span class="req">*</span></div>
+      <div class="inline" data-reqgroup="行为状况">
         <label><input type="radio" name="行为状况" value="无前科"> 无前科</label>
         <label><input type="radio" name="行为状况" value="有前科"> 有前科</label>
       </div>
-      <div class="legend">计算机应用</div>
-      <div class="inline">
+      <div class="legend">计算机应用（至少选一项） <span class="req">*</span></div>
+      <div class="inline" data-reqgroup="计算机应用">
         <label><input type="checkbox" name="计算机应用" value="Word"> Word</label>
         <label><input type="checkbox" name="计算机应用" value="Excel"> Excel</label>
         <label><input type="checkbox" name="计算机应用" value="PowerPoint"> PowerPoint</label>
@@ -267,7 +356,7 @@
 
   <!-- 教育情况 -->
   <details class="sec">
-    <summary>四、教育情况（从高中起填写）</summary>
+    <summary>四、教育情况（从高中起填写） <span class="badge">至少一行完整填写</span></summary>
     <div class="sec-body">
       <table class="rep" data-tbl="教育">
         <thead><tr><th>#</th><th>开始年月</th><th>终止年月</th><th>学校名称</th><th>学历</th><th>所学专业</th></tr></thead>
@@ -283,7 +372,7 @@
 
   <!-- 工作经历 -->
   <details class="sec">
-    <summary>五、工作经历（从第一份工作开始填写）</summary>
+    <summary>五、工作经历（从第一份工作开始填写） <span class="badge">至少一行完整填写</span></summary>
     <div class="sec-body">
       <table class="rep" data-tbl="工作">
         <thead><tr><th>#</th><th>开始年月</th><th>终止年月</th><th>公司名称</th><th>职称</th><th>薪资</th><th>离职原因</th><th>原公司联系人及电话</th></tr></thead>
@@ -325,7 +414,7 @@
         </tbody>
       </table>
       <div class="rowact"><button type="button" class="btn btn-add" onclick="addRow('培训')">＋ 增加一行</button></div>
-      <div class="legend" style="margin-top:16px">家庭状况</div>
+      <div class="legend" style="margin-top:16px">家庭状况 <span class="req">*</span>（至少一行完整填写）</div>
       <table class="rep" data-tbl="家庭">
         <thead><tr><th>#</th><th>称谓</th><th>姓名</th><th>工作单位</th><th>地址</th></tr></thead>
         <tbody>
@@ -343,10 +432,10 @@
     <summary>七、希望待遇与面谈评语</summary>
     <div class="sec-body">
       <div class="grid">
-        <div class="fld"><label>希望待遇</label><input type="text" name="希望待遇" placeholder="如：月薪 RMB ___"></div>
-        <div class="fld"><label>可上班日期</label><input type="date" name="可上班日期"></div>
+        <div class="fld"><label>希望待遇 <span class="req">*</span></label><input type="text" name="希望待遇" placeholder="如：月薪 RMB ___" required></div>
+        <div class="fld"><label>可上班日期 <span class="req">*</span></label><input type="date" name="可上班日期" required></div>
       </div>
-      <div class="legend" style="margin-top:16px">以下由面试主管填写</div>
+      <div class="legend" style="margin-top:16px">以下由面试主管填写（候选人阶段无需填写；面试后由 HR／主管在评核流程中补录）</div>
       <div class="fld" style="margin-bottom:10px"><label>第一次面谈评语</label>
         <textarea name="第一次面谈评语" placeholder="评语内容"></textarea>
         <div class="inline"><label>主谈人：</label><input type="text" name="一面主谈人" style="max-width:200px"><label>日期：</label><input type="date" name="一面日期" style="max-width:170px"></div>
@@ -358,9 +447,32 @@
     </div>
   </details>
 
+  <!-- DISC 人格特质问卷 -->
+  <details class="sec" open>
+    <summary>八、DISC 人格特质问卷 <span class="badge">10 题 · 确认后生成图表并锁定</span></summary>
+    <div class="sec-body">
+      <div class="disc-note">
+        请于每题的 4 个选项中，依 <b>4＝最像、3＝像、2＝有点像、1＝不像</b> 填写；每题 4 个选项的 1–4 <b>不可重复</b>（即每题必须各用一次 1、2、3、4）。
+        题目取自《DISC人格特質問卷(mail用).xls》。计分映射与型态解读依标准 DISC 通则推定（原问卷未附计分表与解读文字），仅供面谈参考，请 HR 复核。
+      </div>
+      <div class="disc-grid" id="discGrid"></div>
+      <div class="disc-actions">
+        <button type="button" class="btn btn-primary" id="discConfirm" onclick="confirmDisc()">✓ 确认并生成 DISC 结果</button>
+        <span class="legend">确认后整份表单将锁定；若要为下一位填写，请用底部「开始下一位」。</span>
+      </div>
+      <div class="disc-result" id="discResult" style="display:none">
+        <div class="disc-result-hd">✓ DISC 结果已生成 · 表单已锁定 <span id="discTime" style="font-weight:400;float:right"></span></div>
+        <div class="disc-result-body">
+          <div id="discChart"></div>
+          <div class="disc-summary" id="discSummary"></div>
+        </div>
+      </div>
+    </div>
+  </details>
+
   <!-- 告知书 -->
   <details class="sec">
-    <summary>八、个人信息保护告知书 <span class="badge">自 20241012 生效 · 请阅读后勾选</span></summary>
+    <summary>九、个人信息保护告知书 <span class="badge">自 20241012 生效 · 请阅读后勾选</span></summary>
     <div class="sec-body">
       <div class="notice-doc">
         <p>大联大控股（中国大陆地区）（以下简称「我们」或「我们的」）重视您的隐私和个人信息，我们承诺尽最大努力以最高程度的安全性保护您的隐私和个人信息。本个人信息保护告知书介绍了我们如何处理您的个人信息，请仔细阅读和理解本个人信息保护告知书（以下简称「本告知书」）：</p>
@@ -396,18 +508,185 @@
     </div>
   </details>
 
-  <p class="foot">大联大控股 · CN 区人力资源 · 线上填写版 v1.0</p>
+  <p class="foot role-cand">大联大控股 · CN 区人力资源 · 线上填写版 v1.2（含 DISC 问卷与面试评估表流程）</p>
   </form>
 </div>
 
-<div class="bar">
+<!-- ============ 面试评估表：HR 补录 / 主管评核 ============ -->
+<div class="wrap" id="evalWrap">
+  <div class="eval-head">
+    <h1>面试评估表 <span class="ev-tag">20250328 版</span></h1>
+    <p>大联大控股（中国大陆地区）· 字段结构依《面试评估表 _20250328.xlsx》· 全程留填写记录</p>
+  </div>
+  <div class="eval-step" id="evalStepHint"></div>
+
+  <!-- 导入候选人资料 -->
+  <div class="eval-card eval-hr-only">
+    <h3>步骤 1 · 导入候选人资料（登记表 → 评估表自动带入）</h3>
+    <div class="eval-body">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <label style="font-weight:600;color:var(--brand);font-size:13px">选择本机候选人记录：</label>
+        <select id="evRecordPick" style="max-width:420px" onchange="loadEvalFromRecord()"><option value="">— 请选择 —</option></select>
+        <button type="button" class="btn btn-ghost" onclick="refreshEvalRecords()">刷新列表</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">或粘贴候选人邮件中的「候选人资料码」（跨设备时用）：</div>
+      <textarea id="evImportCode" class="codearea" placeholder="在此粘贴候选人资料码"></textarea>
+      <div class="ev-actions">
+        <button type="button" class="btn btn-primary" onclick="importEvalCode()">导入并自动带入</button>
+        <button type="button" class="btn btn-line" onclick="clearEval()">清空评估表</button>
+      </div>
+      <div class="ev-note">自动带入：应征者姓名、年龄、最高学历、应聘岗位、DISC 型态、简历来源（介绍人）、当前薪资／年薪（取自工作经历）、期望月薪（希望待遇）、期望报到日（可上班日期）、家庭状况、离职原因、求职意向。</div>
+    </div>
+  </div>
+
+  <!-- 基本信息 -->
+  <div class="eval-card">
+    <h3>一、候选人与薪资信息 <span class="ev-tag">带入字段已自动填好，可校正</span></h3>
+    <div class="eval-body">
+      <div class="ev-grid">
+        <div class="fld"><label>应征者姓名 <span class="req">*</span></label><input type="text" id="ev_name"></div>
+        <div class="fld"><label>年龄</label><input type="text" id="ev_age"></div>
+        <div class="fld"><label>最高学历 <span class="req">*</span></label><input type="text" id="ev_edu"></div>
+        <div class="fld"><label>应聘岗位 <span class="req">*</span></label><input type="text" id="ev_job"></div>
+        <div class="fld"><label>英文/EXCEL 测试分数</label><input type="text" id="ev_test"></div>
+        <div class="fld"><label>DISC</label><input type="text" id="ev_disc"></div>
+        <div class="fld"><label>简历来源</label><input type="text" id="ev_source"></div>
+        <div class="fld"><label>TIPE（重点考察 2 项）</label>
+          <div class="inline" id="ev_tipe">
+            <label><input type="checkbox" name="ev_tipe" value="团队"> 团队</label>
+            <label><input type="checkbox" name="ev_tipe" value="诚信"> 诚信</label>
+            <label><input type="checkbox" name="ev_tipe" value="专业"> 专业</label>
+            <label><input type="checkbox" name="ev_tipe" value="效能"> 效能</label>
+          </div>
+        </div>
+        <div class="fld span2"><label>当前薪资结构</label>
+          <div class="inline" id="ev_salaryType">
+            <label><input type="radio" name="ev_salaryType" value="底薪+奖金"> 底薪+奖金</label>
+            <label><input type="radio" name="ev_salaryType" value="底薪+提成"> 底薪+提成</label>
+            <label><input type="radio" name="ev_salaryType" value="其他"> 其他：</label>
+            <input type="text" id="ev_salaryOther" placeholder="其他薪资结构" style="max-width:200px">
+          </div>
+        </div>
+        <div class="fld"><label>底薪</label><input type="text" id="ev_basePay"></div>
+        <div class="fld"><label>奖金&津贴&福利 发放规则</label><input type="text" id="ev_bonusRule"></div>
+        <div class="fld"><label>当前年薪</label><input type="text" id="ev_curYear"></div>
+        <div class="fld"><label>期望月薪</label><input type="text" id="ev_hopeMonth"></div>
+        <div class="fld"><label>期望年薪</label><input type="text" id="ev_hopeYear"></div>
+        <div class="fld"><label>期望报到日</label><input type="date" id="ev_onboard"></div>
+        <div class="fld"><label>主谈人（HR）</label><input type="text" id="ev_hrWho"></div>
+        <div class="fld"><label>面试时间（HR）</label><input type="text" id="ev_hrTime" placeholder="如：2026-12-04 10:30"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 信息记录表 -->
+  <div class="eval-card">
+    <h3>二、信息记录表（个人背景）</h3>
+    <div class="eval-body">
+      <table class="eval-tbl">
+        <tr><th style="width:110px">信息</th><th style="width:110px">记录要素</th><th>内容（由登记表带入，可编辑）</th><th style="width:24%">备注</th></tr>
+        <tr><td rowspan="3" style="text-align:center">个人背景</td><td>家庭状况</td><td><textarea id="ev_family" rows="2"></textarea></td><td><textarea id="ev_familyNote" rows="2"></textarea></td></tr>
+        <tr><td>离职原因</td><td><textarea id="ev_leave" rows="2"></textarea></td><td><textarea id="ev_leaveNote" rows="2"></textarea></td></tr>
+        <tr><td>求职意向</td><td><textarea id="ev_intent" rows="2"></textarea></td><td><textarea id="ev_intentNote" rows="2"></textarea></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 评分表 -->
+  <div class="eval-card">
+    <h3>三、综合评分表 <span class="ev-tag">4=超出期待／3=符合期待／2=部分符合／1=不符合</span></h3>
+    <div class="eval-body">
+      <div class="ev-note" style="margin-bottom:10px">HR 重点考察 TIPE／综合特质；用人部门重点考察专业技能。如评分相差较大，请沟通后在「综合评分」达成共识。</div>
+      <table class="eval-tbl" id="evScoreTbl">
+        <tr><th style="width:90px">维度</th><th style="width:100px">评价要素</th><th>考察问题／标准</th>
+          <th style="width:120px">HR 评价 √</th><th class="eval-manager-only" style="width:120px">用人部门评价 √</th><th style="width:80px">综合评分</th></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- HR 评语 -->
+  <div class="eval-card eval-hr-only">
+    <h3>四、HR 面试评语</h3>
+    <div class="eval-body">
+      <textarea id="ev_hrComment" rows="3" placeholder="HR 面试评语"></textarea>
+      <div class="ev-recommend" style="margin-top:10px">
+        <span style="font-size:13px;color:var(--muted);font-weight:600">是否建议试用：</span>
+        <label><input type="radio" name="ev_hrRecommend" value="Yes"> Yes</label>
+        <label><input type="radio" name="ev_hrRecommend" value="No"> No</label>
+        <label><input type="radio" name="ev_hrRecommend" value="待定"> 待定</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主管评语 -->
+  <div class="eval-card eval-manager-only">
+    <h3>五、用人部门面试评语</h3>
+    <div class="eval-body">
+      <textarea id="ev_mgrComment" rows="3" placeholder="用人部门面试评语"></textarea>
+      <div class="ev-recommend" style="margin-top:10px">
+        <span style="font-size:13px;color:var(--muted);font-weight:600">是否建议试用：</span>
+        <label><input type="radio" name="ev_mgrRecommend" value="Yes"> Yes</label>
+        <label><input type="radio" name="ev_mgrRecommend" value="No"> No</label>
+        <label><input type="radio" name="ev_mgrRecommend" value="待定"> 待定</label>
+        <label><input type="radio" name="ev_mgrRecommend" value="可推荐其他BU/部门"> 可推荐其他BU/部门</label>
+      </div>
+      <div class="ev-grid" style="margin-top:12px">
+        <div class="fld"><label>主谈人（用人部门）</label><input type="text" id="ev_mgrWho"></div>
+        <div class="fld"><label>时间（用人部门）</label><input type="text" id="ev_mgrTime" placeholder="如：2026-12-05 14:00"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HR 作业动作 -->
+  <div class="eval-card eval-hr-only">
+    <h3>六、HR 派送主管评核</h3>
+    <div class="eval-body">
+      <div class="ev-actions" style="margin-top:0">
+        <button type="button" class="btn btn-primary" onclick="saveEvalAsHR()">✓ 保存 HR 补录记录</button>
+        <button type="button" class="btn btn-line" onclick="genManagerLink()">生成主管线上链接</button>
+        <button type="button" class="btn btn-line" onclick="copyManagerCode()">复制主管资料码</button>
+        <button type="button" class="btn btn-ghost" onclick="window.print()">打印（手写评语版）</button>
+      </div>
+      <div id="evManagerLinkBox" style="display:none;margin-top:12px">
+        <div class="ev-result">主管线上链接已生成（含资料码，可直接发给主管；主管打开后只需评核并回传）：</div>
+        <textarea id="evManagerLink" class="codearea" rows="3" readonly onclick="this.select()"></textarea>
+        <div class="ev-actions"><button type="button" class="btn btn-line" onclick="copyText('evManagerLink')">复制链接</button></div>
+      </div>
+      <div style="margin-top:14px">
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">主管完成评核后，将「主管回传码」粘贴到下方，归档为本笔候选人的完整评估记录：</div>
+        <textarea id="evReturnCode" class="codearea" placeholder="在此粘贴主管回传码"></textarea>
+        <div class="ev-actions"><button type="button" class="btn btn-primary" onclick="importManagerReturn()">归档主管评核结果</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主管动作 -->
+  <div class="eval-card eval-manager-only">
+    <h3>六、主管确认与回传</h3>
+    <div class="eval-body">
+      <div class="ev-actions" style="margin-top:0">
+        <button type="button" class="btn btn-primary" onclick="submitManagerEval()">✓ 确认评核并生成回传码</button>
+        <button type="button" class="btn btn-ghost" onclick="window.print()">打印（手写评语版）</button>
+      </div>
+      <div id="evReturnBox" style="display:none;margin-top:12px">
+        <div class="ev-result">评核已确认并保存记录。请将下方「主管回传码」复制后发回 HR，由 HR 归档。</div>
+        <textarea id="evReturnOut" class="codearea" rows="3" readonly onclick="this.select()"></textarea>
+        <div class="ev-actions"><button type="button" class="btn btn-line" onclick="copyText('evReturnOut')">复制回传码</button>
+          <button type="button" class="btn btn-line" onclick="mailManagerReturn()">发邮件给 HR</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bar role-cand">
   <div class="bar-in">
-    <button type="button" class="btn btn-primary" onclick="submitForm()">✓ 检查并提交</button>
+    <button type="button" class="btn btn-primary" id="btnSubmit" onclick="submitForm()">✓ 检查并提交</button>
     <button type="button" class="btn btn-ghost" onclick="exportExcel()">导出 Excel</button>
     <button type="button" class="btn btn-line" onclick="copyAll()">复制全文</button>
     <button type="button" class="btn btn-line" onclick="sendMail()">发邮件给 HR</button>
     <button type="button" class="btn btn-line" onclick="window.print()">打印</button>
     <button type="button" class="btn btn-rec" onclick="openRecords()">填写记录</button>
+    <button type="button" class="btn btn-ghost" id="btnNext" onclick="startNext()" style="display:none">开始下一位</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -421,11 +700,19 @@
     </div>
     <div class="modal-bd">
       <div class="rec-notice">
-        <b>说明：</b>每次点「✓ 检查并提交」都会自动在本机浏览器留一笔记录，可查看、删除或导出分析总表。
-        这些记录<b>只存在当前这台设备的浏览器</b>，不会上传服务器；换设备、清除浏览器数据或换无痕窗口都会看不到。
-        请定期点「导出分析总表」下载 CSV 备份，汇集后即可用 Excel 做透视/统计分析。
+        <b>说明：</b>候选人点「✓ 检查并提交／确认 DISC」、HR 补录／派送、主管评核与归档，都会在浏览器自动留一笔记录。
+        记录<b>只存在当前设备的浏览器</b>，不会上传服务器；换设备、清除浏览器数据或换无痕窗口都会看不到。
+        跨设备请用资料码传递，并在本机「② HR 补录」导入；请定期「导出分析总表」备份，用 Excel 做透视/比对。
       </div>
       <div class="rec-filter">
+        <label>筛选阶段：</label>
+        <select id="recStageFilter" onchange="onFilterChange()">
+          <option value="">全部阶段</option>
+          <option value="候选人">候选人登记 / DISC</option>
+          <option value="HR">HR 补录 / 派送</option>
+          <option value="主管">主管评核</option>
+          <option value="归档">完成归档</option>
+        </select>
         <label>筛选招聘 HR：</label>
         <select id="recFilter" onchange="onFilterChange()"><option value="">全部 HR</option></select>
         <span class="hint" id="filterHint"></span>
@@ -438,7 +725,7 @@
       </div>
       <div class="rec-table-wrap">
         <table class="rec-table">
-          <thead><tr><th>#</th><th>记录时间</th><th>姓名</th><th>应聘职务</th><th>填表日期</th><th>性别</th><th>最高学历</th><th>联络电话</th><th>操作</th></tr></thead>
+          <thead><tr><th>#</th><th>阶段</th><th>记录时间</th><th>姓名</th><th>应聘职务</th><th>填表日期</th><th>性别</th><th>最高学历</th><th>联络电话</th><th>操作</th></tr></thead>
           <tbody id="recTbody"></tbody>
         </table>
       </div>
@@ -449,6 +736,207 @@
 
 <script>
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2200)}
+
+/* ============ DISC 人格特质问卷（题源：DISC人格特質問卷(mail用).xls） ============ */
+/* 每题四个选项，维度顺序 D/I/S/C 各一个；映射依标准 DISC 通则推定，原 xls 未附计分表 */
+var DISC_ITEMS=[
+  {o:[['I','興致勃勃，對事物感興趣'],['D','大膽、敢於冒險'],['C','認真、謹慎專注'],['S','友善、樂予與人共處']]},
+  {o:[['C','有邏輯性，仔細考慮問題'],['I','有吸引力、令人喜愛'],['S','性情溫和、善良、順服'],['D','坦率、說話毫不掩飾、無所顧忌']]},
+  {o:[['S','隨和、願意贊同別人的意見'],['I','善交際、樂於與人交往'],['D','敢作敢為、勇於冒險'],['C','小心謹慎、專注以避免犯錯']]},
+  {o:[['D','意志堅定、不輕易讓步'],['C','圓滑、言辭謹慎'],['S','有同情心、為別人的憂而憂'],['I','迷人、討人喜歡、有吸引力']]},
+  {o:[['S','溫和、仁慈待人'],['C','紀律嚴明、按計畫行事'],['I','多話、滔滔不絕'],['D','領導先鋒、喜愛新事物']]},
+  {o:[['D','好勝、渴望獲勝'],['S','脾氣溫和、不輕易發怒'],['I','善於交際、喜愛與眾人交往'],['C','徹底、做事有始有終']]},
+  {o:[['I','平易近人、對人親切'],['D','支配慾強、喜歡於控制地位'],['C','自制力強、善於掩飾自己的情感'],['S','優悠自在、不易感到心煩意亂']]},
+  {o:[['C','拘謹、沈默寡言、自制'],['I','有感染力、吸引力、討人喜歡'],['S','仁慈、願意施與或分享'],['D','直接了當、大膽、坦率']]},
+  {o:[['I','情緒高昂、興致高昂、精力充沛'],['S','和藹可親、隨和、真誠'],['D','精力充沛、行動強而有力'],['C','精密準確、按照要求處理事情']]},
+  {o:[['D','坐立不安、尋求改變'],['I','善於表達，懂得表現情感'],['C','交往得體、彬彬有禮、尊重他人'],['S','體諒、關心他人']]}
+];
+var DISC_DIMS=['D','I','S','C'];
+var DISC_DESC={
+  D:'支配型｜目标导向、果断、喜欢掌控与竞争；适合挑战性、授权明确的任务。',
+  I:'影响型｜热情外向、善于表达与人互动；适合客户沟通、团队协作与影响他人的角色。',
+  S:'稳健型｜耐心、配合度高、重视稳定与可靠；适合持续执行与服务导向岗位。',
+  C:'谨慎型｜逻辑分析、重视规则与准确；适合数据、流程、品质与专业判断岗位。'
+};
+var DISC_COLOR={D:'#C0392B',I:'#D68910',S:'#1B7A43',C:'#0067B2'};
+var DISC_KEY='wpg_disc_results_v1', DISC_CUR='wpg_disc_current_key';
+var currentDisc=null;
+
+function buildDiscGrid(){
+  var host=document.getElementById('discGrid'),html='';
+  DISC_ITEMS.forEach(function(item,i){
+    html+='<div class="disc-card" id="discQ'+i+'"><h4>第 '+(i+1)+' 题</h4>';
+    item.o.forEach(function(op,j){
+      html+='<div class="disc-opt"><span>'+escapeHtml(op[1])+'</span>'+
+        '<select id="disc_'+i+'_'+j+'" aria-label="第'+(i+1)+'题选项'+(j+1)+'">'+
+        '<option value="">—</option><option value="4">4 最像</option><option value="3">3 像</option>'+
+        '<option value="2">2 有点像</option><option value="1">1 不像</option></select></div>';
+    });
+    html+='</div>';
+  });
+  host.innerHTML=html;
+}
+function getDiscAnswers(){
+  var a=[];
+  for(var i=0;i<DISC_ITEMS.length;i++){
+    var row=[];
+    for(var j=0;j<4;j++){var el=document.getElementById('disc_'+i+'_'+j);row.push(el?(parseInt(el.value,10)||0):0)}
+    a.push(row);
+  }
+  return a;
+}
+function scoreDisc(a){
+  var s={D:0,I:0,S:0,C:0};
+  for(var i=0;i<a.length;i++)for(var j=0;j<4;j++){
+    if(a[i][j])s[DISC_ITEMS[i].o[j][0]]+=a[i][j];
+  }
+  var order=DISC_DIMS.slice().sort(function(x,y){return s[y]-s[x]||DISC_DIMS.indexOf(x)-DISC_DIMS.indexOf(y)});
+  return {scores:s,primary:order[0],secondary:order[1],type:order[0]+'/'+order[1]};
+}
+function getDiscFromInputs(){
+  var a=getDiscAnswers(),r=scoreDisc(a);
+  return {答题:a,得分:r.scores,主型:r.primary,辅助型:r.secondary,型态:r.type,确认时间:''};
+}
+function validateDisc(){
+  var a=getDiscAnswers(),bad=[];
+  for(var i=0;i<a.length;i++){
+    var ok=true;
+    for(var j=0;j<4;j++){if(!a[i][j]||a[i].indexOf(a[i][j])!==j)ok=false}
+    if(!ok)bad.push(i);
+    var card=document.getElementById('discQ'+i);if(card)card.classList.toggle('invalid',!ok);
+  }
+  if(bad.length){toast('第 '+bad.map(function(i){return i+1}).join('、')+' 题未完成，或 1–4 有重复');return null}
+  return a;
+}
+function discIdentity(d){
+  return [d['中文姓名']||'',d['联络电话']||'',d['填表日期']||'',d['应聘职务']||''].join('|');
+}
+function loadDiscResults(){
+  try{var o=JSON.parse(localStorage.getItem(DISC_KEY)||'{}');return (o&&typeof o==='object')?o:{}}
+  catch(e){return {}}
+}
+function persistDiscResults(o){
+  try{localStorage.setItem(DISC_KEY,JSON.stringify(o));return true}
+  catch(e){toast('本机存储已满，DISC 结果未能保存');return false}
+}
+function confirmDisc(){
+  if(!checkBase())return;
+  var a=validateDisc();if(!a)return;
+  var r=scoreDisc(a),iso=new Date().toISOString();
+  var d=collect();
+  d['_DISC']={答题:a,得分:r.scores,主型:r.primary,辅助型:r.secondary,型态:r.type,确认时间:iso};
+  var res={answers:a,scores:r.scores,primary:r.primary,secondary:r.secondary,type:r.type,confirmedAt:iso,data:d};
+  var all=loadDiscResults(),key=discIdentity(d);
+  all[key]=res;
+  if(!persistDiscResults(all))return;
+  try{localStorage.setItem(DISC_CUR,key)}catch(e){}
+  currentDisc=res;
+  saveRecord(d);
+  renderDiscResult(res);applyDiscLock();
+  toast('✓ DISC 结果已生成，表单已锁定并保存记录');
+}
+function renderDiscResult(res){
+  document.getElementById('discTime').textContent=fmtTime(res.confirmedAt);
+  var svg='<svg viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DISC 四型得分">'+
+    '<text x="8" y="16" font-size="12" fill="#63707D">DISC 四型得分（区间 10–40）</text>';
+  [10,20,30,40].forEach(function(t){
+    var x=90+(t/40)*330;
+    svg+='<line x1="'+x+'" y1="28" x2="'+x+'" y2="208" stroke="#D6E0EA" stroke-dasharray="3 3"/>';
+    svg+='<text x="'+(x-8)+'" y="220" font-size="10" fill="#63707D">'+t+'</text>';
+  });
+  DISC_DIMS.forEach(function(dim,i){
+    var y=40+i*42,w=(res.scores[dim]/40)*330;
+    svg+='<text x="8" y="'+(y+16)+'" font-size="13" font-weight="700" fill="#1B2733">'+dim+'</text>';
+    svg+='<rect x="90" y="'+y+'" width="330" height="22" fill="#E8F1F9" rx="4"/>';
+    svg+='<rect x="90" y="'+y+'" width="'+w+'" height="22" fill="'+DISC_COLOR[dim]+'" rx="4"/>';
+    svg+='<text x="'+(90+w+8)+'" y="'+(y+16)+'" font-size="13" font-weight="700" fill="#1B2733">'+res.scores[dim]+'</text>';
+  });
+  svg+='</svg>';
+  document.getElementById('discChart').innerHTML=svg;
+  var tbl='<table class="disc-score-tbl"><tr><th>维度</th>'+DISC_DIMS.map(function(d){return '<th>'+d+'</th>'}).join('')+'</tr>'+
+    '<tr><td>得分</td>'+DISC_DIMS.map(function(d){return '<td>'+res.scores[d]+'</td>'}).join('')+'</tr></table>';
+  document.getElementById('discSummary').innerHTML=
+    '<div class="type">'+res.type+' 型</div>'+
+    '<div><b>主型：</b>'+DISC_DESC[res.primary]+'</div>'+
+    '<div><b>辅助型：</b>'+DISC_DESC[res.secondary]+'</div>'+
+    tbl+'<div class="sub">解读依标准 DISC 通则推定，原问卷未附解读文字，供面谈参考。</div>';
+  document.getElementById('discResult').style.display='block';
+  document.getElementById('discConfirm').style.display='none';
+}
+function applyDiscLock(){
+  document.getElementById('cform').classList.add('locked');
+  var els=document.querySelectorAll('#cform input,#cform select,#cform textarea,#cform button');
+  Array.prototype.forEach.call(els,function(e){e.disabled=true});
+  document.getElementById('hrEmail').disabled=true;
+  var bs=document.getElementById('btnSubmit');bs.disabled=true;bs.textContent='✓ 已完成并锁定';
+  document.getElementById('lockBanner').style.display='block';
+  document.getElementById('btnNext').style.display='inline-block';
+}
+function unlockDisc(){
+  document.getElementById('cform').classList.remove('locked');
+  var els=document.querySelectorAll('#cform input,#cform select,#cform textarea,#cform button');
+  Array.prototype.forEach.call(els,function(e){e.disabled=false});
+  document.getElementById('hrEmail').disabled=false;
+  var bs=document.getElementById('btnSubmit');bs.disabled=false;bs.textContent='✓ 检查并提交';
+  document.getElementById('lockBanner').style.display='none';
+  document.getElementById('btnNext').style.display='none';
+  document.getElementById('discConfirm').style.display='inline-block';
+}
+function fillTable(k,rows){
+  var tb=document.querySelector('table[data-tbl="'+k+'"] tbody');tb.innerHTML='';
+  (rows&&rows.length?rows:[{}]).forEach(function(o,idx){
+    var tr=document.createElement('tr'),h='<td>'+(idx+1)+'</td>';
+    ROW_DEF[k].forEach(function(nm){h+='<td><input type="text" name="'+nm+'" value="'+escapeHtml(o[nm]||'')+'"></td>'});
+    tr.innerHTML=h;tb.appendChild(tr);
+  });
+}
+function restoreForm(d){
+  SIMPLE.forEach(function(k){
+    var els=document.getElementsByName(k);if(!els.length)return;
+    var v=d[k]||'',parts=v.split('、');
+    Array.prototype.forEach.call(els,function(e){
+      if(e.type==='radio'||e.type==='checkbox')e.checked=parts.indexOf(e.value)>=0;
+      else e.value=v;
+    });
+  });
+  [['教育',3],['工作',3],['培训',2],['家庭',3]].forEach(function(p){
+    var rows=(d['_'+p[0]]||[]).slice();while(rows.length<p[1])rows.push({});
+    fillTable(p[0],rows);
+  });
+  document.getElementById('agreed').checked=true;
+}
+function startNext(){
+  if(!confirm('将清空当前表单，开始下一位候选人填写。已保存的记录与 DISC 结果不会删除。确定吗？'))return;
+  try{localStorage.removeItem(DISC_CUR)}catch(e){}
+  currentDisc=null;
+  var els=document.querySelectorAll('#cform input,#cform select,#cform textarea');
+  Array.prototype.forEach.call(els,function(e){
+    if(e.type==='checkbox'||e.type==='radio')e.checked=false;
+    else e.value='';
+  });
+  [['教育',3],['工作',3],['培训',2],['家庭',3]].forEach(function(p){fillTable(p[0],[])});
+  document.getElementById('photo').value='';
+  document.getElementById('photoPrev').innerHTML='贴相片处<br>（点击上传）';
+  document.getElementById('discResult').style.display='none';
+  document.getElementById('discChart').innerHTML='';
+  document.getElementById('discSummary').innerHTML='';
+  unlockDisc();
+  toast('✓ 已清空当前表单，可以开始下一位填写');
+}
+function initDisc(){
+  buildDiscGrid();
+  try{
+    var key=localStorage.getItem(DISC_CUR)||'';
+    if(key){
+      var all=loadDiscResults();
+      if(all[key]){
+        currentDisc=all[key];
+        restoreForm(currentDisc.data||{});
+        renderDiscResult(currentDisc);applyDiscLock();
+      }
+    }
+  }catch(e){}
+}
 
 /* 招聘窗口 HR 名单：以后增删只改这里 */
 var HR_LIST=[
@@ -528,13 +1016,79 @@ function collect(){
     });
     d['_'+k]=rows;
   });
+  d['_DISC']=currentDisc?currentDisc.data['_DISC']:getDiscFromInputs();
   return d;
 }
 
-function check(){
+/* ---- 必填校验：单值、单选/复选组、明细表整行、条件必填 ---- */
+function labelOf(e){
+  if(e.dataset&&e.dataset.label)return e.dataset.label;
+  var fld=e.closest?e.closest('.fld'):null;
+  if(fld){var lb=fld.querySelector('label');if(lb)return lb.textContent.replace(/[\*＊]/g,'').trim()}
+  return e.name||'必填栏位';
+}
+function radioVal(nm){
+  var els=document.getElementsByName(nm);
+  for(var i=0;i<els.length;i++)if(els[i].checked&&els[i].type==='radio')return els[i].value;
+  return '';
+}
+function checkRequiredExtra(){
+  var miss=[];
+  // 1) HTML required 单值栏位（汇总提示，不用浏览器逐条弹窗）
+  Array.prototype.forEach.call(document.querySelectorAll('#cform [required]'),function(e){
+    if(e.disabled||e.type==='radio'||e.type==='checkbox')return;
+    if(!String(e.value||'').trim())miss.push(labelOf(e));
+  });
+  // 2) 单选/复选组
+  Array.prototype.forEach.call(document.querySelectorAll('#cform [data-reqgroup]'),function(g){
+    var nm=g.getAttribute('data-reqgroup'),got=false;
+    Array.prototype.forEach.call(g.querySelectorAll('input'),function(e){if(e.checked)got=true});
+    if(!got)miss.push(nm);
+  });
+  // 3) 明细表：至少一行完整，且已填写的行不得缺列
+  var TN={教育:'教育情况',工作:'工作经历',家庭:'家庭状况'};
+  Object.keys(TN).forEach(function(k){
+    var tb=document.querySelector('table[data-tbl="'+k+'"] tbody');
+    if(!tb)return;
+    var complete=0,partial=[];
+    Array.prototype.forEach.call(tb.rows,function(r,ri){
+      var vals=[];
+      for(var ci=1;ci<r.cells.length;ci++){
+        var inp=r.cells[ci].querySelector('input');
+        vals.push(inp?String(inp.value||'').trim():'');
+      }
+      var n=vals.filter(Boolean).length;
+      if(n===vals.length&&n>0)complete++;
+      else if(n>0)partial.push(ri+1);
+    });
+    if(!complete)miss.push(TN[k]+'（至少一行填完整）');
+    else if(partial.length)miss.push(TN[k]+'第 '+partial.join('、')+' 行未填完整');
+  });
+  // 4) 条件必填
+  if(radioVal('健康状况')==='是'&&!String(document.querySelector('[name="健康状况说明"]').value||'').trim())miss.push('健康状况说明');
+  if(radioVal('婚姻状况')==='已婚怀孕'&&!String(document.querySelector('[name="怀孕月数"]').value||'').trim())miss.push('怀孕月数');
+  var apps=document.querySelectorAll('[name="计算机应用"]'),other=false;
+  Array.prototype.forEach.call(apps,function(e){if(e.checked&&e.value==='其它')other=true});
+  if(other&&!String(document.querySelector('[name="计算机其它"]').value||'').trim())miss.push('计算机其它说明');
+  if(radioVal('被辞退')==='是'&&!String(document.querySelector('[name="被辞退说明"]').value||'').trim())miss.push('被辞退说明');
+  if(radioVal('劳动纠纷')==='是'&&!String(document.querySelector('[name="劳动纠纷说明"]').value||'').trim())miss.push('劳动纠纷说明');
+  if(radioVal('公司内亲友')==='有'){
+    if(!String(document.querySelector('[name="亲友姓名"]').value||'').trim())miss.push('亲友姓名');
+    if(!String(document.querySelector('[name="亲友关系"]').value||'').trim())miss.push('亲友关系');
+  }
+  if(miss.length){toast('还有必填项未完成：'+miss.slice(0,6).join('、')+(miss.length>6?' 等 '+miss.length+' 项':''));return false}
+  return true;
+}
+function checkBase(){
   var f=document.getElementById('cform');
+  if(!checkRequiredExtra())return false;
   if(!f.checkValidity()){f.reportValidity();return false}
   if(!document.getElementById('agreed').checked){toast('请先勾选同意《个人信息保护告知书》');return false}
+  return true;
+}
+function check(){
+  if(!checkBase())return false;
+  if(!currentDisc){toast('请先完成 DISC 问卷，并点「确认并生成 DISC 结果」');return false}
   return true;
 }
 function submitForm(){
@@ -561,6 +1115,17 @@ function rowsForExcel(d){
     rows.push(s[3].slice());
     (d['_'+s[0]]||[]).forEach(function(o){rows.push(s[2].map(function(k){return o[k]||''}))});
   });
+  var dr=d['_DISC']||{};
+  rows.push(['— DISC 人格特质结果 —','']);
+  rows.push(['型态',dr['型态']||'']);
+  rows.push(['主型',dr['主型']||'']);
+  rows.push(['辅助型',dr['辅助型']||'']);
+  rows.push(['D 得分',(dr['得分']||{}).D||'']);
+  rows.push(['I 得分',(dr['得分']||{}).I||'']);
+  rows.push(['S 得分',(dr['得分']||{}).S||'']);
+  rows.push(['C 得分',(dr['得分']||{}).C||'']);
+  rows.push(['确认时间',dr['确认时间']||'']);
+  (dr['答题']||[]).forEach(function(row,i){rows.push(['第'+(i+1)+'题',row.join(' / ')||''])});
   return rows;
 }
 function csvCell(v){v=String(v==null?'':v);return '"'+v.replace(/"/g,'""')+'"'}
@@ -593,7 +1158,9 @@ function sendMail(){
   if(!check())return;
   var to=document.getElementById('hrEmail').value.trim();
   var d=collect();var name=d['中文姓名']||'应征者';var job=d['应聘职务']||'';
-  var body='HR 您好：\n\n附件为应征人员资料，请查收。\n（本邮件由线上表单生成；相片请另行附上）\n\n'+plainText(d);
+  var code=encodeEvalCode({v:1,type:'candidate',data:d});
+  var body='HR 您好：\n\n附件为应征人员资料，请查收。\n（本邮件由线上表单生成；相片请另行附上）\n\n'+plainText(d)+
+    '\n\n────────────────────────\n【候选人资料码】请在「② HR 补录／派送」视图粘贴此码，即可自动带入面试评估表：\n'+code+'\n────────────────────────';
   var href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent('应征人员资料─'+name+(job?'─应征'+job:''))+'&body='+encodeURIComponent(body);
   if(!to){toast('请先在上方填写 HR 收件邮箱');document.getElementById('hrEmail').focus();return}
   window.location.href=href;
@@ -635,14 +1202,35 @@ function saveRecord(d){
 function fmtTime(iso){
   try{var d=new Date(iso);return d.toLocaleString('zh-CN',{hour12:false})}catch(e){return iso||''}
 }
-var curHR='';
+var curHR='',curStage='';
+/* 合并三类记录：候选人 / HR / 主管，统一字段供列表与导出比对 */
+function allTimelineRecords(){
+  var out=loadRecords().map(function(r){
+    return {id:r.id,createdAt:r.createdAt,stage:'候选人',name:r.name||'',job:r.job||'',
+      fillDate:r.fillDate||'',gender:r.gender||'',education:r.education||'',phone:r.phone||'',
+      hr:r.hr||'',disc:(r.data&&r.data['_DISC']||{})['型态']||'',data:r.data||{},origin:r};
+  });
+  loadEvalRecordsFromStore().forEach(function(r){
+    var d=r.data||{};
+    out.push({id:r.id,createdAt:r.createdAt,stage:r.stage||'',name:r.name||'',job:r.job||'',
+      fillDate:d['ev_onboard']||'',gender:'',education:d['ev_edu']||'',phone:'',
+      hr:d['ev_hrWho']||'',disc:d['ev_disc']||'',data:d,origin:r,
+      hrRecommend:d['ev_hrRecommend']||'',mgrRecommend:d['ev_mgrRecommend']||''});
+  });
+  out.sort(function(a,b){return String(b.createdAt).localeCompare(String(a.createdAt))});
+  return out;
+}
 function getFiltered(){
-  var all=loadRecords();
-  if(!curHR)return all;
-  return all.filter(function(r){return r.hr===curHR});
+  var all=allTimelineRecords();
+  if(curStage){
+    all=all.filter(function(r){return String(r.stage).indexOf(curStage)>=0});
+  }
+  if(curHR)all=all.filter(function(r){return r.hr===curHR});
+  return all;
 }
 function onFilterChange(){
   curHR=document.getElementById('recFilter').value;
+  curStage=document.getElementById('recStageFilter').value;
   renderRecords();
 }
 function openRecords(){curHR=document.getElementById('recFilter').value;renderRecords();document.getElementById('recModal').style.display='flex'}
@@ -658,7 +1246,7 @@ function countBy(recs,field){
 function renderStats(recs,total){
   var el=document.getElementById('recStats');
   var hint=document.getElementById('filterHint');
-  hint.textContent=curHR?('正在查看「'+curHR+'」的记录'):'当前查看全部记录';
+  hint.textContent=(curStage?'阶段「'+curStage+'」｜':'')+(curHR?'HR「'+curHR+'」':'全部 HR');
   if(!recs.length){
     el.innerHTML='<div class="rec-empty">'+(curHR?'该 HR 下暂无填写记录（可切换「全部 HR」查看）：':'目前还没有填写记录。')+'填完表单点「✓ 检查并提交」，就会自动留一笔在这里。</div>';
     return;
@@ -674,13 +1262,14 @@ function renderRecords(){
   var all=loadRecords(),recs=getFiltered();renderStats(recs,all.length);
   var tb=document.getElementById('recTbody');tb.innerHTML='';
   if(!recs.length){
-    tb.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px">暂无记录</td></tr>';
+    tb.innerHTML='<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px">暂无记录</td></tr>';
     return;
   }
   recs.forEach(function(r,i){
     var tr=document.createElement('tr');
     tr.innerHTML=
       '<td>'+(i+1)+'</td>'+
+      '<td>'+escapeHtml(r.stage||'')+'</td>'+
       '<td>'+fmtTime(r.createdAt)+'</td>'+
       '<td>'+(r.name||'—')+'</td>'+
       '<td>'+(r.job||'—')+'</td>'+
@@ -694,26 +1283,45 @@ function renderRecords(){
   });
 }
 function viewRecord(id){
-  var recs=loadRecords();var r=null;
-  for(var i=0;i<recs.length;i++){if(recs[i].id===id){r=recs[i];break}}
+  var r=null;
+  allTimelineRecords().forEach(function(x){if(x.id===id)r=x});
   if(!r)return;
   var box=document.getElementById('recDetail');
-  box.innerHTML='<div style="margin-bottom:8px;color:var(--brand);font-weight:700">记录详情 · '+fmtTime(r.createdAt)+'　'+
+  var txt=(r.stage==='候选人')?plainText(r.data):evalRecordText(r.data,r.stage);
+  box.innerHTML='<div style="margin-bottom:8px;color:var(--brand);font-weight:700">记录详情 · '+escapeHtml(r.stage||'')+' · '+fmtTime(r.createdAt)+'　'+
     '<button class="rec-link" onclick="document.getElementById(\'recDetail\').style.display=\'none\'">收起</button></div>'+
-    '<pre>'+escapeHtml(plainText(r.data))+'</pre>';
+    '<pre>'+escapeHtml(txt)+'</pre>';
   box.style.display='block';
   box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function evalRecordText(d,stage){
+  if(!d)return '';
+  var lines=['【阶段】'+stage];
+  EVAL_FIELDS.forEach(function(id){
+    var el=document.getElementById(id),lb=el?(el.previousSibling&&el.previousSibling.nodeType===3?el.previousSibling.textContent:''):'';
+    if(d[id])lines.push((lb||id)+'：'+d[id]);
+  });
+  if(d['ev_tipe']&&d['ev_tipe'].length)lines.push('TIPE 重点考察：'+d['ev_tipe'].join('、'));
+  if(d['ev_salaryType'])lines.push('当前薪资结构：'+d['ev_salaryType']+(d['ev_salaryOther']?'（'+d['ev_salaryOther']+'）':''));
+  if(d['ev_hrRecommend'])lines.push('HR 是否建议试用：'+d['ev_hrRecommend']);
+  if(d['ev_mgrRecommend'])lines.push('用人部门是否建议试用：'+d['ev_mgrRecommend']);
+  (d['scores']||[]).forEach(function(s){
+    lines.push('['+s.dim+'·'+s.item+'] HR：'+(s.hr||'—')+'　用人部门：'+(s.mgr||'—')+'　综合：'+(s.final||'—'));
+  });
+  return lines.join('\n');
 }
 function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function deleteRecord(id){
   if(!confirm('确定删除这笔填写记录？'))return;
   persistRecords(loadRecords().filter(function(x){return x.id!==id}));
+  try{localStorage.setItem(EVAL_REC_KEY,JSON.stringify(loadEvalRecordsFromStore().filter(function(x){return x.id!==id})))}catch(e){}
   document.getElementById('recDetail').style.display='none';
   renderRecords();toast('已删除该笔记录');
 }
 function clearRecords(){
   if(!confirm('确定清空全部填写记录？此操作不可恢复，建议先「导出分析总表」备份。'))return;
   persistRecords([]);
+  try{localStorage.setItem(EVAL_REC_KEY,'[]')}catch(e){}
   document.getElementById('recDetail').style.display='none';
   renderRecords();toast('已清空全部记录');
 }
@@ -723,15 +1331,29 @@ function exportRecordsCSV(){
   var recs=getFiltered();
   if(!recs.length){toast(curHR?('「'+curHR+'」下还没有记录可导出'):'还没有记录可导出');return}
   var cols=[
-    ['记录ID','id'],['记录时间','createdAt'],['招聘窗口HR','hr'],['姓名','name'],['应聘职务','job'],['填表日期','fillDate'],
+    ['记录ID','id'],['阶段','stage'],['记录时间','createdAt'],['招聘窗口HR','hr'],['姓名','name'],['应聘职务','job'],['填表日期','fillDate'],
     ['性别','gender'],['出生年月日','birth'],['年龄','age'],['最高学历','education'],['毕业年份','gradYear'],
     ['英语程度','english'],['学历性质','eduType'],['婚姻状况','marital'],['健康状况','health'],
     ['联络电话','phone'],['E-mail','email'],['通讯地址','addr'],['希望待遇','hopePay'],['可上班日期','onboard'],
     ['工作段数','workCount'],['最近公司','lastCo'],['最近职称','lastTitle'],['工作经历摘要','workSummary'],
     ['最高学历学校','eduSchool'],['计算机技能','computer'],['公司内亲友','relatives'],['被辞退','dismissed'],
     ['劳动纠纷','dispute'],['填表人签名','submitter'],['面试主管','interviewer'],['一面主谈人','i1who'],
-    ['一面日期','i1date'],['第一次面谈评语','i1'],['二面主谈人','i2who'],['二面日期','i2date'],['第二次面谈评语','i2']
+    ['一面日期','i1date'],['第一次面谈评语','i1'],['二面主谈人','i2who'],['二面日期','i2date'],['第二次面谈评语','i2'],
+    ['DISC型态','discType'],['DISC主型','discPrimary'],['DISC辅助型','discSecondary'],
+    ['DISC-D得分','discD'],['DISC-I得分','discI'],['DISC-S得分','discS'],['DISC-C得分','discC'],['DISC确认时间','discAt'],
+    ['评估表-年龄','ev_age'],['评估表-英文/EXCEL测试','ev_test'],['评估表-DISC','ev_disc'],['评估表-简历来源','ev_source'],
+    ['评估表-TIPE重点考察','ev_tipe'],['评估表-薪资结构','ev_salaryType'],['评估表-底薪','ev_basePay'],
+    ['评估表-当前年薪','ev_curYear'],['评估表-期望月薪','ev_hopeMonth'],['评估表-期望年薪','ev_hopeYear'],
+    ['评估表-期望报到日','ev_onboard'],['评估表-HR主谈人','ev_hrWho'],['评估表-信息记录-家庭','ev_family'],
+    ['评估表-信息记录-离职原因','ev_leave'],['评估表-信息记录-求职意向','ev_intent'],
+    ['评估表-HR评语','ev_hrComment'],['评估表-HR建议试用','ev_hrRecommend'],
+    ['评估表-用人部门评语','ev_mgrComment'],['评估表-用人部门建议试用','ev_mgrRecommend'],
+    ['评估表-用人部门主谈人','ev_mgrWho'],['评估表-用人部门时间','ev_mgrTime']
   ];
+  EVAL_ITEMS.forEach(function(it){
+    var h='评分-'+it[0]+'/'+it[1];
+    cols.push([h+'-HR','sc_'+it[1]+'_hr'],[h+'-用人部门','sc_'+it[1]+'_mgr'],[h+'-综合','sc_'+it[1]+'_final']);
+  });
   function getVal(r,key){
     var d=r.data||{};
     if(key==='birth')return d['出生年月日']||'';
@@ -768,6 +1390,27 @@ function exportRecordsCSV(){
     if(key==='i2who')return d['二面主谈人']||'';
     if(key==='i2date')return d['二面日期']||'';
     if(key==='i2')return d['第二次面谈评语']||'';
+    if(key.indexOf('disc')===0){
+      var dr=d['_DISC']||{},sc=dr['得分']||{};
+      if(key==='discType')return dr['型态']||'';
+      if(key==='discPrimary')return dr['主型']||'';
+      if(key==='discSecondary')return dr['辅助型']||'';
+      if(key==='discD')return sc.D||'';
+      if(key==='discI')return sc.I||'';
+      if(key==='discS')return sc.S||'';
+      if(key==='discC')return sc.C||'';
+      if(key==='discAt')return dr['确认时间']||'';
+    }
+    if(key==='stage')return r.stage||'候选人';
+    if(key.indexOf('ev_')===0){
+      if(key==='ev_tipe')return (d['ev_tipe']||[]).join('、');
+      return d[key]||'';
+    }
+    if(key.indexOf('sc_')===0){
+      var parts=key.split('_'),item=parts[1],who=parts[2];
+      var s=((d['scores']||[]).filter(function(x){return x.item===item})[0])||{};
+      return s[who]||'';
+    }
     if(key==='createdAt')return fmtTime(r.createdAt);
     return r[key]||'';
   }
@@ -787,6 +1430,281 @@ function exportRecordsCSV(){
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   toast('✓ 已导出 '+recs.length+' 笔记录'+(curHR?('（'+curHR+'）'):'')+'，可用 Excel 透视分析');
 }
+/* ============ 面试评估表 · HR 补录 / 主管评核 ============
+   字段结构依《面试评估表 _20250328.xlsx》；资料码为本机 base64 JSON，不含服务器上传 */
+var EVAL_ITEMS=[
+  ['TIPE','团队','共大共好求共赢：深化信任；综合统效；协同共生'],
+  ['TIPE','诚信','律己律人谋众福：正直可靠；展现勇气；真诚担当'],
+  ['TIPE','专业','互学互享追优化：积极学习；乐于共享；持续优化'],
+  ['TIPE','效能','重质重量创盈利：突破创新；科技赋能；创造优势'],
+  ['综合特质','沟通表达','你是如何让别人接受你的观点或是看法的？'],
+  ['综合特质','逻辑思维','回答是否包含时间、地点、具体的事情，达成了什么成果？'],
+  ['综合特质','承压能力','你经历过的最有压力的事情是什么？举个例子（观察其抗压能力、应变能力）'],
+  ['综合特质','职业规划','结合自己的情况，清晰明确的思考过未来的发展方向。'],
+  ['综合特质','适应能力','工作中你有没有遇到你难以适应的人或环境？举个例子，新到一家公司，什么因素会导致你短期内做出离职？'],
+  ['综合特质','其他',''],
+  ['专业技能','工作经验','请描述一下上一份工作的工作职责，工作内容，汇报对象，难易程度。'],
+  ['专业技能','岗位知识','请描述一下你想应聘的岗位需要具备的特质和能力。'],
+  ['专业技能','专业特长','你认为自己还具备哪方面技能可以提高你的工作效率？'],
+  ['专业技能','其他','']
+];
+var EVAL_SCORE_OPTS=[['4','4 超出期待'],['3','3 符合期待'],['2','2 部分符合'],['1','1 不符合'],['待判断','待判断']];
+var EVAL_REC_KEY='wpg_eval_records_v1';
+var EVAL_FIELDS=['ev_name','ev_age','ev_edu','ev_job','ev_test','ev_disc','ev_source','ev_salaryOther',
+  'ev_basePay','ev_bonusRule','ev_curYear','ev_hopeMonth','ev_hopeYear','ev_onboard','ev_hrWho','ev_hrTime',
+  'ev_family','ev_familyNote','ev_leave','ev_leaveNote','ev_intent','ev_intentNote',
+  'ev_hrComment','ev_mgrComment','ev_mgrWho','ev_mgrTime'];
+var EVAL_TEXTAREAS=['ev_family','ev_familyNote','ev_leave','ev_leaveNote','ev_intent','ev_intentNote','ev_hrComment','ev_mgrComment'];
+var curRole='candidate';
+
+function buildEvalScoreTable(){
+  var tb=document.getElementById('evScoreTbl'),html='';
+  EVAL_ITEMS.forEach(function(it,i){
+    var sel=function(pfx){
+      var s='<select id="'+pfx+i+'" aria-label="'+it[1]+'评分">';
+      s+='<option value="">—</option>';
+      EVAL_SCORE_OPTS.forEach(function(o){s+='<option value="'+o[0]+'">'+o[1]+'</option>'});
+      return s+'</select>';
+    };
+    html+='<tr><td style="text-align:center">'+it[0]+'</td><td style="text-align:center;font-weight:600">'+it[1]+'</td>'+
+      '<td class="q">'+escapeHtml(it[2])+'</td><td class="score">'+sel('ev_hr_')+'</td>'+
+      '<td class="score eval-manager-only">'+sel('ev_mgr_')+'</td><td class="score">'+sel('ev_final_')+'</td></tr>';
+  });
+  tb.insertAdjacentHTML('beforeend',html);
+}
+function setRole(role){
+  curRole=role;
+  document.body.setAttribute('data-role',role);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-role-btn]'),function(b){
+    b.classList.toggle('on',b.getAttribute('data-role-btn')===role);
+  });
+  var hint={
+    candidate:'候选人填写登记表与 DISC 问卷；确认后邮件回传 HR。',
+    hr:'HR 收到候选人资料码后导入，自动带入评估表；补录评分与评语，生成主管链接或打印版。',
+    manager:'主管打开链接后评核；确认后生成回传码发回 HR 归档。'
+  };
+  document.getElementById('evalStepHint').textContent=hint[role]||'';
+  if(role==='hr')refreshEvalRecords();
+  try{if(!/[#&]d=/.test(location.hash||''))location.hash='ev-'+role}catch(e){}
+}
+function initRoleFromHash(){
+  var h=(location.hash||'').replace(/^#/,'');
+  if(h==='ev-hr')setRole('hr');
+  else if(h==='ev-manager')setRole('manager');
+  else setRole('candidate');
+}
+/* 资料码：UTF-8 安全的 base64 JSON */
+function encodeEvalCode(o){
+  try{return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+  catch(e){toast('资料码生成失败');return ''}
+}
+function decodeEvalCode(code){
+  try{return JSON.parse(decodeURIComponent(escape(atob(String(code||'').trim()))))}
+  catch(e){toast('资料码无法解析，请确认完整复制');return null}
+}
+function copyText(id){
+  var el=document.getElementById(id);el.select();
+  try{document.execCommand('copy');toast('✓ 已复制')}catch(e){toast('复制失败，请手动选择复制')}
+}
+function evalSnapshot(){
+  var o={v:2,stage:curRole,at:new Date().toISOString()};
+  EVAL_FIELDS.forEach(function(id){o[id]=document.getElementById(id).value.trim()});
+  o['ev_tipe']=Array.prototype.map.call(document.querySelectorAll('[name="ev_tipe"]'),function(e){return e.checked?e.value:''}).filter(Boolean);
+  o['ev_salaryType']=radioVal('ev_salaryType');
+  o['ev_hrRecommend']=radioVal('ev_hrRecommend');
+  o['ev_mgrRecommend']=radioVal('ev_mgrRecommend');
+  o['scores']=[];
+  EVAL_ITEMS.forEach(function(it,i){
+    o['scores'].push({
+      dim:it[0],item:it[1],
+      hr:document.getElementById('ev_hr_'+i).value,
+      mgr:document.getElementById('ev_mgr_'+i).value,
+      final:document.getElementById('ev_final_'+i).value
+    });
+  });
+  return o;
+}
+function applyEvalSnapshot(o){
+  if(!o)return;
+  EVAL_FIELDS.forEach(function(id){var el=document.getElementById(id);if(el&&o[id]!=null)el.value=o[id]});
+  var t=o['ev_tipe']||[];
+  Array.prototype.forEach.call(document.querySelectorAll('[name="ev_tipe"]'),function(e){e.checked=t.indexOf(e.value)>=0});
+  Array.prototype.forEach.call(document.getElementsByName('ev_salaryType'),function(e){e.checked=(e.value===o['ev_salaryType'])});
+  Array.prototype.forEach.call(document.getElementsByName('ev_hrRecommend'),function(e){e.checked=(e.value===o['ev_hrRecommend'])});
+  Array.prototype.forEach.call(document.getElementsByName('ev_mgrRecommend'),function(e){e.checked=(e.value===o['ev_mgrRecommend'])});
+  (o['scores']||[]).forEach(function(s,i){
+    ['hr','mgr','final'].forEach(function(k){
+      var el=document.getElementById('ev_'+k+'_'+i);if(el&&s[k]!=null)el.value=s[k];
+    });
+  });
+}
+function clearEval(){
+  if(!confirm('确定清空当前面试评估表内容？'))return;
+  EVAL_FIELDS.forEach(function(id){var el=document.getElementById(id);if(el)el.value=''});
+  Array.prototype.forEach.call(document.querySelectorAll('#evalWrap input[type=checkbox],#evalWrap input[type=radio]'),function(e){e.checked=false});
+  Array.prototype.forEach.call(document.querySelectorAll('#evalWrap select'),function(e){e.value=''});
+  document.getElementById('evReturnBox').style.display='none';
+  document.getElementById('evManagerLinkBox').style.display='none';
+  toast('已清空评估表');
+}
+function ageFromBirth(s){
+  if(!s)return '';
+  var b=new Date(s),n=new Date();if(isNaN(b.getTime()))return '';
+  var a=n.getFullYear()-b.getFullYear();
+  if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;
+  return a>=0&&a<120?String(a):'';
+}
+function fillEvalFromCandidate(d){
+  if(!d)return;
+  var dr=d['_DISC']||{},w=(d['_工作']||[])[0]||{};
+  var map={
+    ev_name:d['中文姓名']||'',ev_age:ageFromBirth(d['出生年月日']),ev_edu:d['最高学历']||'',
+    ev_job:d['应聘职务']||'',ev_disc:dr['型态']?dr['型态']+' 型':'',
+    ev_source:(d['介绍人姓名']||'')+(d['介绍人关系']?'（'+d['介绍人关系']+'）':''),
+    ev_hopeMonth:d['希望待遇']||'',ev_onboard:d['可上班日期']||'',
+    ev_hrWho:d['面试主管']||'',
+    ev_family:(d['_家庭']||[]).map(function(f){return [f.fam_rel,f.fam_name,f.fam_work,f.fam_addr].filter(Boolean).join(' / ')}).filter(Boolean).join('；'),
+    ev_leave:w.work_why||((d['被辞退']==='是')?('被辞退：'+(d['被辞退说明']||'')):''),
+    ev_intent:'求职动机、求职态度、是否适应出差/加班/应酬等；希望待遇：'+(d['希望待遇']||'')
+  };
+  Object.keys(map).forEach(function(k){var el=document.getElementById(k);if(el)el.value=map[k]});
+  var pay=w.work_pay||'';
+  if(/奖金/.test(pay)){radioValSet('ev_salaryType','底薪+奖金')}
+  else if(/提成/.test(pay)){radioValSet('ev_salaryType','底薪+提成')}
+  var nums=pay.match(/\d[\d,]*/g);if(nums&&nums.length)document.getElementById('ev_basePay').value=nums[0].replace(/,/g,'');
+  document.getElementById('ev_curYear').value=pay;
+}
+function radioValSet(nm,v){
+  Array.prototype.forEach.call(document.getElementsByName(nm),function(e){e.checked=(e.value===v)});
+}
+/* 候选人资料码：给出登记表快照，供 HR 跨设备导入 */
+function makeCandidateCode(){
+  if(!check())return;
+  var d=collect();
+  return encodeEvalCode({v:1,type:'candidate',data:d});
+}
+function loadEvalRecords(){
+  var all=loadRecords().filter(function(r){return r.data&&r.data['中文姓名']});
+  var sel=document.getElementById('evRecordPick');
+  sel.innerHTML='<option value="">— 请选择 —</option>';
+  all.forEach(function(r,i){
+    var o=document.createElement('option');
+    o.value='idx_'+i;
+    o.textContent=(r.data['中文姓名']||'')+'｜'+(r.data['应聘职务']||'')+'｜'+fmtTime(r.createdAt);
+    sel.appendChild(o);
+  });
+}
+function refreshEvalRecords(){loadEvalRecords()}
+function loadEvalFromRecord(){
+  var v=document.getElementById('evRecordPick').value;if(!v)return;
+  var all=loadRecords().filter(function(r){return r.data&&r.data['中文姓名']});
+  var idx=parseInt(v.replace('idx_',''),10),r=all[idx];
+  if(!r)return;
+  fillEvalFromCandidate(r.data);
+  toast('✓ 已带入「'+(r.data['中文姓名']||'')+'」的登记表信息');
+}
+function importEvalCode(){
+  var o=decodeEvalCode(document.getElementById('evImportCode').value);
+  if(!o)return;
+  if(o.type==='candidate'||o.data){fillEvalFromCandidate(o.data);toast('✓ 已导入候选人资料并自动带入')}
+  else if(o.v==2){applyEvalSnapshot(o);toast('✓ 已导入面试评估表内容')}
+  else toast('未识别的资料码类型');
+}
+function validateEvalBasic(){
+  var need=[['ev_name','应征者姓名'],['ev_edu','最高学历'],['ev_job','应聘岗位']],miss=[];
+  need.forEach(function(p){if(!String(document.getElementById(p[0]).value||'').trim())miss.push(p[1])});
+  if(miss.length){toast('请先填写：'+miss.join('、'));return false}
+  return true;
+}
+function saveEvalRecord(stage){
+  var o=evalSnapshot();o.stage=stage;
+  var recs=loadEvalRecordsFromStore();
+  var now=new Date();
+  recs.unshift({
+    id:now.getTime()+'-'+Math.random().toString(36).slice(2,7),
+    createdAt:now.toISOString(),stage:stage,
+    name:o['ev_name']||'',job:o['ev_job']||'',
+    disc:o['ev_disc']||'',hrRecommend:o['ev_hrRecommend']||'',mgrRecommend:o['ev_mgrRecommend']||'',
+    data:o
+  });
+  try{localStorage.setItem(EVAL_REC_KEY,JSON.stringify(recs));return true}
+  catch(e){toast('本机存储已满，请先导出记录');return false}
+}
+function loadEvalRecordsFromStore(){
+  try{var a=JSON.parse(localStorage.getItem(EVAL_REC_KEY)||'[]');return Array.isArray(a)?a:[]}
+  catch(e){return []}
+}
+function saveEvalAsHR(){
+  if(!validateEvalBasic())return;
+  if(saveEvalRecord('HR补录'))toast('✓ HR 补录内容已保存为本机填写记录');
+}
+function managerPackage(){
+  if(!validateEvalBasic())return null;
+  var o=evalSnapshot();
+  return {v:2,type:'manager_link',data:o};
+}
+function genManagerLink(){
+  var p=managerPackage();if(!p)return;
+  var code=encodeEvalCode(p),base=location.href.split('#')[0];
+  var link=base+'#ev-manager&d='+encodeURIComponent(code);
+  document.getElementById('evManagerLink').value=link;
+  document.getElementById('evManagerLinkBox').style.display='block';
+  saveEvalRecord('HR派送');
+  toast('✓ 主管链接已生成，请复制发给主管');
+}
+function copyManagerCode(){
+  var p=managerPackage();if(!p)return;
+  var ta=document.createElement('textarea');ta.value=encodeEvalCode(p);ta.style.position='fixed';ta.style.top='-9999px';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');toast('✓ 主管资料码已复制')}catch(e){toast('复制失败，请手动复制')}
+  document.body.removeChild(ta);
+  saveEvalRecord('HR派送');
+}
+function submitManagerEval(){
+  if(!validateEvalBasic())return;
+  var o=evalSnapshot();
+  if(!o['ev_mgrComment']&&!o['ev_mgrRecommend']){toast('请先填写用人部门评语或是否建议试用');return}
+  var pack={v:2,type:'manager_return',at:new Date().toISOString(),data:o};
+  var code=encodeEvalCode(pack);
+  document.getElementById('evReturnOut').value=code;
+  document.getElementById('evReturnBox').style.display='block';
+  saveEvalRecord('主管评核');
+  toast('✓ 主管评核已确认并保存记录，请复制回传码发回 HR');
+}
+function importManagerReturn(){
+  var o=decodeEvalCode(document.getElementById('evReturnCode').value);
+  if(!o)return;
+  if(o.type!=='manager_return'||!o.data){toast('这不是主管回传码');return}
+  var old=evalSnapshot();
+  var merged=old.data||old;
+  applyEvalSnapshot(o.data);
+  var mergedSnap=evalSnapshot();mergedSnap.stage='完成归档';
+  var recs=loadEvalRecordsFromStore(),now=new Date();
+  recs.unshift({id:now.getTime()+'-'+Math.random().toString(36).slice(2,7),createdAt:now.toISOString(),
+    stage:'完成归档',name:mergedSnap['ev_name']||'',job:mergedSnap['ev_job']||'',
+    disc:mergedSnap['ev_disc']||'',hrRecommend:mergedSnap['ev_hrRecommend']||'',mgrRecommend:mergedSnap['ev_mgrRecommend']||'',
+    data:mergedSnap,managerAt:o.at||''});
+  try{localStorage.setItem(EVAL_REC_KEY,JSON.stringify(recs))}catch(e){toast('本机存储已满');return}
+  toast('✓ 主管评核结果已归档，可在填写记录中查看');
+}
+function mailManagerReturn(){
+  var code=document.getElementById('evReturnOut').value,to=document.getElementById('hrEmail').value.trim();
+  if(!to){toast('请先在「① 候选人填写」视图填写 HR 收件邮箱');return}
+  var o=evalSnapshot();
+  var body='HR 您好：\n\n主管已完成面试评估表评核，回传码如下：\n\n'+code+'\n\n候选人：'+(o['ev_name']||'')+'　应聘岗位：'+(o['ev_job']||'');
+  window.location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent('主管评核回传─'+(o['ev_name']||''))+'&body='+encodeURIComponent(body);
+}
+function loadManagerLinkFromHash(){
+  var h=location.hash||'';
+  var m=h.match(/[#&]d=([^&]+)/);
+  if(!m)return;
+  var o=decodeEvalCode(decodeURIComponent(m[1]));
+  if(o&&o.type==='manager_link'&&o.data){applyEvalSnapshot(o.data);toast('✓ 已从链接载入候选人资料与 HR 补录内容')}
+}
+initDisc();
+buildEvalScoreTable();
+loadManagerLinkFromHash();
+initRoleFromHash();
 </script>
 </body>
 </html>
