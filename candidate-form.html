@@ -222,8 +222,7 @@
     <button type="button" class="rb-btn on" data-role-btn="candidate" onclick="setRole('candidate')">① 候选人填写</button>
     <button type="button" class="rb-btn" data-role-btn="hr" onclick="setRole('hr')">② HR 补录／派送</button>
     <button type="button" class="rb-btn" data-role-btn="manager" onclick="setRole('manager')">③ 主管评核</button>
-    <button type="button" class="eval-record-btn locked" onclick="openRecords()">🔒 填写记录 / 导出比对总表（管理员）</button>
-    <span class="rb-hint">同一页面三种角色视图；填写记录管理员可见，发送记录每次发邮件自动留痕</span>
+    <span class="rb-hint">同一页面三种角色视图；完整记录请由管理员在独立记录页查看</span>
   </div>
   <header class="top role-cand">
     <img class="logo" src="xiao-i-logo.png" alt="小 I · HR 智能助理">
@@ -694,105 +693,10 @@
     <button type="button" class="btn btn-line" onclick="copyAll()">复制全文</button>
     <button type="button" class="btn btn-line" onclick="sendMail()">发邮件给 HR</button>
     <button type="button" class="btn btn-line" onclick="window.print()">打印</button>
-    <button type="button" class="btn btn-sendrec" onclick="openSentRecords()">📤 发送记录</button>
-    <button type="button" class="btn btn-admin" onclick="openRecords()">🔒 填写记录（管理员）</button>
     <button type="button" class="btn btn-ghost" id="btnNext" onclick="startNext()" style="display:none">开始下一位</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
-
-<!-- 填写记录面板（本机保存，供后期分析） -->
-<div class="modal-mask" id="recModal" style="display:none">
-  <div class="modal">
-    <div class="modal-hd">
-      <h3>填写记录 · 本机保存（供后期分析）</h3>
-      <button type="button" class="modal-x" onclick="closeRecords()" title="关闭">✕</button>
-    </div>
-    <div class="modal-bd">
-      <div class="rec-notice">
-        <b>说明：</b>候选人点「✓ 检查并提交／确认 DISC」、HR 补录／派送、主管评核与归档，都会在浏览器自动留一笔记录。
-        记录<b>只存在当前设备的浏览器</b>，不会上传服务器；换设备、清除浏览器数据或换无痕窗口都会看不到。
-        跨设备请用资料码传递，并在本机「② HR 补录」导入；请定期「导出分析总表」备份，用 Excel 做透视/比对。
-      </div>
-      <div class="rec-filter">
-        <label>筛选阶段：</label>
-        <select id="recStageFilter" onchange="onFilterChange()">
-          <option value="">全部阶段</option>
-          <option value="候选人">候选人登记 / DISC</option>
-          <option value="HR">HR 补录 / 派送</option>
-          <option value="主管">主管评核</option>
-          <option value="归档">完成归档</option>
-        </select>
-        <label>筛选招聘 HR：</label>
-        <select id="recFilter" onchange="onFilterChange()"><option value="">全部 HR</option></select>
-        <span class="hint" id="filterHint"></span>
-      </div>
-      <div class="rec-stats" id="recStats"></div>
-      <div class="rec-tools">
-        <button type="button" class="btn btn-primary" onclick="exportRecordsCSV()">导出分析总表 CSV</button>
-        <button type="button" class="btn btn-ghost" onclick="renderRecords()">刷新列表</button>
-        <button type="button" class="btn btn-del" onclick="clearRecords()">清空全部记录</button>
-      </div>
-      <div class="rec-table-wrap">
-        <table class="rec-table">
-          <thead><tr><th>#</th><th>阶段</th><th>记录时间</th><th>姓名</th><th>应聘职务</th><th>填表日期</th><th>性别</th><th>最高学历</th><th>联络电话</th><th>操作</th></tr></thead>
-          <tbody id="recTbody"></tbody>
-        </table>
-      </div>
-      <div id="recDetail" style="display:none"></div>
-    </div>
-  </div>
-</div>
-
-<!-- 管理员口令弹窗 -->
-<div class="modal-mask" id="pinModal" style="display:none">
-  <div class="modal pin-modal">
-    <div class="modal-hd">
-      <h3>🔒 管理员验证</h3>
-      <button type="button" class="modal-x" onclick="closePinModal()" title="关闭">✕</button>
-    </div>
-    <div class="modal-bd">
-      <div class="rec-notice">填写记录含应征者完整个人资料与评估内容，仅限 HR 管理员查看。请输入管理员口令。</div>
-      <div class="pin-row"><label>管理员口令</label><input type="password" id="pinInput" placeholder="请输入口令" onkeydown="if(event.key==='Enter')confirmPin()"></div>
-      <div id="pinErr" style="color:#C0392B;font-size:13px;min-height:18px"></div>
-      <div class="rec-tools" style="margin-top:6px">
-        <button type="button" class="btn btn-primary" onclick="confirmPin()">验证并查看</button>
-        <button type="button" class="btn btn-line" onclick="openChangePin()">修改口令</button>
-      </div>
-      <div class="pin-hint">说明：口令与记录均保存在本机浏览器，仅作界面隔离、防止误看，不是真正的权限管控；清除浏览器数据后口令会恢复默认值。</div>
-    </div>
-  </div>
-</div>
-
-<!-- 发送记录面板（每次点「发邮件给 HR」自动写入） -->
-<div class="modal-mask" id="sentModal" style="display:none">
-  <div class="modal">
-    <div class="modal-hd">
-      <h3>📤 发送记录 · 每次「发邮件给 HR」自动留痕</h3>
-      <button type="button" class="modal-x" onclick="closeSentRecords()" title="关闭">✕</button>
-    </div>
-    <div class="modal-bd">
-      <div class="rec-notice">
-        <b>说明：</b>每点一次「发邮件给 HR」，就在此留下一条发送记录（时间、姓名、应聘职务、收件 HR、资料链接、DISC、是否确认投递）。
-        发送记录<b>只证明本机点过发送动作</b>，不代表邮件已成功送达；实际投递请以邮件客户端已发送邮件夹为准。
-        记录仅存本机浏览器，可导出 CSV 供比对。
-      </div>
-      <div class="rec-stats" id="sentStats"></div>
-      <div class="rec-tools">
-        <button type="button" class="btn btn-primary" onclick="exportSentCSV()">导出发送记录 CSV</button>
-        <button type="button" class="btn btn-ghost" onclick="renderSentRecords()">刷新列表</button>
-        <button type="button" class="btn btn-del" onclick="clearSentRecords()">清空发送记录</button>
-      </div>
-      <div class="rec-table-wrap">
-        <table class="rec-table">
-          <thead><tr><th>#</th><th>发送时间</th><th>姓名</th><th>应聘职务</th><th>收件 HR 邮箱</th><th>DISC</th><th>作业链接</th><th>操作</th></tr></thead>
-          <tbody id="sentTbody"></tbody>
-        </table>
-      </div>
-      <div id="sentDetail" style="display:none"></div>
-    </div>
-  </div>
-</div>
 
 <script>
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2200)}
@@ -1010,7 +914,8 @@ var HR_LIST=[
   HR_LIST.forEach(function(h){
     var o=document.createElement('option');o.value=h.email;o.label=h.name;dl.appendChild(o);
     var s=document.createElement('option');s.value=h.name;s.textContent=h.name;pick.appendChild(s);
-    var f=document.createElement('option');f.value=h.name;f.textContent=h.name;flt.appendChild(f);
+    var f=flt?document.createElement('option'):null;
+    if(f){f.value=h.name;f.textContent=h.name;flt.appendChild(f)}
   });
   pick.addEventListener('change',function(){
     for(var i=0;i<HR_LIST.length;i++){
@@ -1407,10 +1312,7 @@ function openChangePin(){
   if(np.length<4){toast('新口令至少 4 位');return}
   try{localStorage.setItem(ADMIN_PIN_KEY,np);toast('✓ 管理员口令已修改')}catch(e){toast('保存失败')}
 }
-document.getElementById('recModal').addEventListener('click',function(e){if(e.target===this)closeRecords()});
-document.getElementById('pinModal').addEventListener('click',function(e){if(e.target===this)closePinModal()});
-document.getElementById('sentModal').addEventListener('click',function(e){if(e.target===this)closeSentRecords()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeRecords();closePinModal();closeSentRecords()}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var d=document.getElementById('discResult');if(d)d.style.display='none'}});
 
 function countBy(recs,field){
   var m={};recs.forEach(function(r){var k=r[field]||'未填';m[k]=(m[k]||0)+1});

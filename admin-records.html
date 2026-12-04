@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>应征记录管理 · 管理员 · 大联大控股</title>
+<style>
+  :root{--brand:#0067B2;--brand-2:#004B87;--brand-soft:#EAF3FB;--line:#DCE5EE;--muted:#5B6B7C;--warn-bg:#FFF8E8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Microsoft JhengHei","PingFang TC",-apple-system,"Segoe UI",sans-serif;background:#F3F6FA;color:#1E2A36;font-size:14px}
+  a{color:var(--brand);text-decoration:none}
+  .topbar{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;padding:16px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .topbar h1{margin:0;font-size:20px;font-weight:700}
+  .topbar .sub{font-size:12.5px;opacity:.85}
+  .topbar .spacer{flex:1}
+  .topbar a,.topbar button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.38);padding:7px 13px;border-radius:6px;font-size:13px;cursor:pointer}
+  .wrap{max-width:1180px;margin:22px auto;padding:0 16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(20,50,80,.04)}
+  .notice{background:var(--warn-bg);border:1px solid #F0D9A8;color:#7A5200;border-radius:8px;padding:11px 13px;font-size:12.5px;line-height:1.75;margin-bottom:16px}
+  .lockbox{max-width:430px;margin:70px auto;text-align:center}
+  .lockbox .card{text-align:left}
+  .lockbox h2{margin:0 0 6px;font-size:18px;color:var(--brand);text-align:center}
+  .pin-row{margin:12px 0}
+  .pin-row label{display:block;font-size:13px;color:var(--brand);font-weight:600;margin-bottom:6px}
+  .pin-row input{width:100%;padding:10px 12px;font-size:15px;letter-spacing:2px;border:1px solid var(--line);border-radius:6px}
+  .btn{padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--brand);font-size:13px;cursor:pointer;font-family:inherit}
+  .btn-primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .btn-del{color:#C0392B;border-color:#F0C4BE;background:#FFF7F6}
+  .btn-ghost{color:var(--muted)}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:9px;padding:13px 15px}
+  .stat b{display:block;font-size:22px;color:var(--brand);margin-bottom:3px}
+  .stat span{font-size:12.5px;color:var(--muted)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{padding:8px 15px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--brand);cursor:pointer;font-size:13.5px}
+  .tab.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .filter{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:13px}
+  .filter select,.filter input{padding:7px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:inherit}
+  .filter input{min-width:200px}
+  .filter .hint{color:var(--muted);margin-left:auto;font-size:12.5px}
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:560px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+  th,td{border-bottom:1px solid var(--line);padding:9px 11px;text-align:left}
+  th{background:var(--brand-soft);color:var(--brand);position:sticky;top:0;z-index:1}
+  tr:hover td{background:#FAFCFE}
+  .link{border:none;background:none;color:var(--brand);cursor:pointer;padding:0;text-decoration:underline;font-family:inherit;font-size:12.5px}
+  .del{border:none;background:none;color:#C0392B;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit;font-size:12.5px}
+  .detail{margin-top:14px;background:#F7F9FC;border:1px solid var(--line);border-radius:8px;padding:14px 16px;max-height:420px;overflow:auto}
+  .detail pre{margin:0;white-space:pre-wrap;word-break:break-all;font-family:inherit;font-size:12.5px;line-height:1.7}
+  .empty{text-align:center;color:var(--muted);padding:26px;font-size:13px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1E2A36;color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.show{opacity:1}
+  details.help{margin-top:14px;font-size:12.5px;color:var(--muted)}
+  details.help summary{cursor:pointer;color:var(--brand);font-weight:600}
+  @media(max-width:640px){.filter .hint{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div><h1>应征记录管理</h1><div class="sub">大联大控股 · CN 区人力资源 · 管理员专用</div></div>
+  <div class="spacer"></div>
+  <a href="candidate-form.html">← 返回应征表单</a>
+  <button type="button" id="btnLock" onclick="lockAdmin()" style="display:none">锁定</button>
+</div>
+
+<div class="wrap">
+  <!-- 锁屏 -->
+  <div id="lockView">
+    <div class="lockbox"><div class="card">
+      <h2>🔒 管理员验证</h2>
+      <div class="notice">本页含应征者完整个人资料、DISC 结果与面试评估内容，仅限 HR 管理员查看。请输入管理员口令。</div>
+      <div class="pin-row"><label>管理员口令</label><input type="password" id="pinInput" placeholder="请输入口令" onkeydown="if(event.key==='Enter')confirmPin()"></div>
+      <div id="pinErr" style="color:#C0392B;font-size:13px;min-height:18px"></div>
+      <div class="btn-row"><button type="button" class="btn btn-primary" onclick="confirmPin()">验证并查看</button>
+      <button type="button" class="btn btn-ghost" onclick="changePin()">修改口令</button></div>
+      <details class="help"><summary>安全说明</summary>口令与记录均存于本机浏览器，仅作界面隔离、防止误看，不是真正的账号权限管控；清除浏览器数据后口令恢复默认值 <code>WPG2026</code>。记录不会上传服务器。</details>
+    </div></div>
+  </div>
+
+  <!-- 主内容 -->
+  <div id="mainView" style="display:none">
+    <div class="notice"><b>说明：</b>本页汇总三类本机记录：① 候选人登记表与 DISC 结果；② HR 补录／派送、主管评核、完成归档；③ 每次点「发邮件给 HR」的发送留痕。记录<b>只存在当前设备的浏览器</b>，不会上传服务器；换设备、清除浏览器数据或用无痕窗口都看不到。请定期导出 CSV 备份供比对。</div>
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <div class="tabs" id="tabs">
+        <button type="button" class="tab on" data-tab="" onclick="setTab('')">全部记录</button>
+        <button type="button" class="tab" data-tab="候选人" onclick="setTab('候选人')">候选人登记 / DISC</button>
+        <button type="button" class="tab" data-tab="HR" onclick="setTab('HR')">HR 补录 / 派送</button>
+        <button type="button" class="tab" data-tab="主管" onclick="setTab('主管')">主管评核</button>
+        <button type="button" class="tab" data-tab="归档" onclick="setTab('归档')">完成归档</button>
+        <button type="button" class="tab" data-tab="发送" onclick="setTab('发送')">邮件发送记录</button>
+      </div>
+      <div class="filter">
+        <label>招聘 HR：</label><select id="fHR" onchange="render()"><option value="">全部 HR</option></select>
+        <label>姓名/职务关键字：</label><input type="text" id="fKey" placeholder="输入姓名或应聘职务" oninput="render()">
+        <span class="hint" id="hint"></span>
+      </div>
+      <div class="btn-row" style="margin-bottom:12px">
+        <button type="button" class="btn btn-primary" onclick="exportAll()">导出分析总表 CSV</button>
+        <button type="button" class="btn" onclick="exportSent()">导出发送记录 CSV</button>
+        <button type="button" class="btn btn-ghost" onclick="render()">刷新列表</button>
+        <button type="button" class="btn btn-del" onclick="clearAll()">清空全部记录</button>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>#</th><th>阶段</th><th>记录时间</th><th>姓名</th><th>应聘职务</th><th>填表日期</th><th>最高学历</th><th>联络电话</th><th>招聘 HR</th><th>DISC</th><th>操作</th></tr></thead>
+        <tbody id="tbody"></tbody></table>
+      </div>
+      <div id="detail" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+/* ===== 常量：与 candidate-form.html 同源 localStorage key 一致 ===== */
+var REC_KEY='wpg_candidate_records_v1', EVAL_REC_KEY='wpg_eval_records_v1', SENT_KEY='wpg_sent_records_v1';
+var ADMIN_PIN_KEY='wpg_admin_pin', ADMIN_SESSION='wpg_admin_unlocked', DEFAULT_PIN='WPG2026';
+var EVAL_ITEMS=[
+  ['TIPE','团队'],['TIPE','诚信'],['TIPE','专业'],['TIPE','效能'],
+  ['综合特质','沟通表达'],['综合特质','逻辑思维'],['综合特质','承压能力'],['综合特质','职业规划'],['综合特质','适应能力'],['综合特质','其他'],
+  ['专业技能','工作经验'],['专业技能','岗位知识'],['专业技能','专业特长'],['专业技能','其他']
+];
+var EVAL_LABELS={
+  ev_name:'应征者姓名',ev_age:'年龄',ev_edu:'最高学历',ev_job:'应聘岗位',ev_test:'英文/EXCEL测试',ev_disc:'DISC',
+  ev_source:'简历来源',ev_salaryOther:'薪资结构(其他)',ev_basePay:'目前底薪',ev_bonusRule:'奖金/津贴',ev_curYear:'目前年薪',
+  ev_hopeMonth:'希望月薪',ev_hopeYear:'希望年薪',ev_onboard:'可报到日',ev_hrWho:'HR主谈人',ev_hrTime:'HR面谈时间',
+  ev_family:'家庭状况',ev_familyNote:'家庭备注',ev_leave:'离职原因',ev_leaveNote:'离职备注',ev_intent:'求职意向',
+  ev_intentNote:'求职备注',ev_hrComment:'HR评语',ev_mgrComment:'用人部门评语',ev_mgrWho:'用人部门主谈人',ev_mgrTime:'用人部门时间'
+};
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2200)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmtTime(iso){try{return new Date(iso).toLocaleString('zh-CN',{hour12:false})}catch(e){return iso||''}}
+function getPin(){try{return localStorage.getItem(ADMIN_PIN_KEY)||DEFAULT_PIN}catch(e){return DEFAULT_PIN}}
+function unlock(){document.getElementById('lockView').style.display='none';document.getElementById('mainView').style.display='block';document.getElementById('btnLock').style.display='inline-block';render()}
+function confirmPin(){
+  var v=document.getElementById('pinInput').value.trim();
+  if(v===getPin()){try{sessionStorage.setItem(ADMIN_SESSION,'1')}catch(e){};unlock()}
+  else document.getElementById('pinErr').textContent='口令不正确，请重新输入';
+}
+function lockAdmin(){try{sessionStorage.removeItem(ADMIN_SESSION)}catch(e){};document.getElementById('mainView').style.display='none';document.getElementById('lockView').style.display='block';document.getElementById('btnLock').style.display='none';document.getElementById('pinInput').value='';document.getElementById('pinErr').textContent=''}
+function changePin(){
+  var old=prompt('请输入当前管理员口令：');if(old===null)return;
+  if(old.trim()!==getPin()){toast('当前口令不正确');return}
+  var np=prompt('请输入新口令（至少 4 位）：');if(np===null)return;
+  np=np.trim();if(np.length<4){toast('新口令至少 4 位');return}
+  try{localStorage.setItem(ADMIN_PIN_KEY,np);toast('✓ 管理员口令已修改')}catch(e){toast('保存失败')}
+}
+function readKey(k){try{var a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+/* ===== 合并全部记录 ===== */
+function allRecords(){
+  var out=[];
+  readKey(REC_KEY).forEach(function(r){
+    out.push({id:r.id,createdAt:r.createdAt,stage:'候选人',name:r.name||'',job:r.job||'',fillDate:r.fillDate||'',
+      gender:r.gender||'',education:r.education||'',phone:r.phone||'',hr:r.hr||'',disc:(r.data&&r.data['_DISC']||{})['型态']||'',
+      data:r.data||{},kind:'cand'});
+  });
+  readKey(EVAL_REC_KEY).forEach(function(r){
+    var d=r.data||{},st=r.stage||'';
+    out.push({id:r.id,createdAt:r.createdAt,stage:st,name:r.name||'',job:r.job||'',fillDate:d['ev_onboard']||'',
+      gender:'',education:d['ev_edu']||'',phone:'',hr:d['ev_hrWho']||'',disc:d['ev_disc']||'',data:d,kind:'eval'});
+  });
+  readKey(SENT_KEY).forEach(function(r){
+    out.push({id:r.id,createdAt:r.createdAt,stage:'发送',name:r.name||'',job:r.job||'',fillDate:r.fillDate||'',
+      gender:'',education:'',phone:'',hr:'',disc:r.disc||'',data:r,kind:'sent',link:r.link||''});
+  });
+  out.sort(function(a,b){return String(b.createdAt).localeCompare(String(a.createdAt))});
+  return out;
+}
+var curTab='';
+function setTab(t){curTab=t;Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t)});render()}
+function fillHR(){var s=document.getElementById('fHR'),v=s.value,set={};allRecords().forEach(function(r){if(r.hr)set[r.hr]=1});s.innerHTML='<option value="">全部 HR</option>';Object.keys(set).sort().forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;s.appendChild(o)});s.value=v}
+function filtered(){
+  var a=allRecords(),key=document.getElementById('fKey').value.trim(),hr=document.getElementById('fHR').value;
+  if(curTab==='候选人')a=a.filter(function(r){return r.kind==='cand'});
+  else if(curTab==='发送')a=a.filter(function(r){return r.kind==='sent'});
+  else if(curTab)a=a.filter(function(r){return String(r.stage).indexOf(curTab)>=0});
+  if(hr)a=a.filter(function(r){return r.hr===hr});
+  if(key)a=a.filter(function(r){return (r.name+' '+r.job).indexOf(key)>=0});
+  return a;
+}
+function render(){
+  fillHR();
+  var all=allRecords(),a=filtered();
+  document.getElementById('stats').innerHTML=
+    '<div class="stat"><b>'+all.filter(function(r){return r.kind==='cand'}).length+'</b><span>候选人登记 / DISC</span></div>'+
+    '<div class="stat"><b>'+all.filter(function(r){return r.kind==='eval'}).length+'</b><span>面试评估各阶段</span></div>'+
+    '<div class="stat"><b>'+all.filter(function(r){return r.kind==='sent'}).length+'</b><span>邮件发送留痕</span></div>'+
+    '<div class="stat"><b>'+all.length+'</b><span>全部记录笔数</span></div>'+
+    '<div class="stat"><b>'+(all.length?fmtTime(all[0].createdAt):'—')+'</b><span>最近一笔记录</span></div>';
+  document.getElementById('hint').textContent='当前显示 '+a.length+' 笔'+(all.length!==a.length?('（全部 '+all.length+' 笔）'):'');
+  var tb=document.getElementById('tbody');tb.innerHTML='';
+  if(!a.length){tb.innerHTML='<tr><td colspan="11" class="empty">暂无符合条件的记录</td></tr>';return}
+  a.forEach(function(r,i){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+(i+1)+'</td><td>'+esc(r.stage||'')+'</td><td>'+fmtTime(r.createdAt)+'</td>'+
+      '<td>'+esc(r.name||'—')+'</td><td>'+esc(r.job||'—')+'</td><td>'+esc(r.fillDate||'—')+'</td>'+
+      '<td>'+esc(r.education||'—')+'</td><td>'+esc(r.phone||'—')+'</td><td>'+esc(r.hr||'—')+'</td>'+
+      '<td>'+esc(r.disc||'—')+'</td>'+
+      '<td><button class="link" onclick="view(\''+r.id+'\')">查看</button>　<button class="del" onclick="del(\''+r.id+'\')">删除</button></td>';
+    tb.appendChild(tr);
+  });
+}
+function view(id){
+  var r=null;allRecords().forEach(function(x){if(x.id===id)r=x});if(!r)return;
+  var txt='';
+  if(r.kind==='sent'){
+    txt='阶段：邮件发送留痕\n发送时间：'+fmtTime(r.createdAt)+'\n姓名：'+r.name+'\n应聘职务：'+r.job+
+      '\n收件 HR：'+(r.data&&r.data.to||'')+'\nDISC：'+r.disc+'\n\nHR 作业链接：\n'+r.link;
+  }else if(r.kind==='eval'){
+    var d=r.data||{},lines=['阶段：'+r.stage];
+    Object.keys(EVAL_LABELS).forEach(function(k){if(d[k])lines.push(EVAL_LABELS[k]+'：'+d[k])});
+    if((d['ev_tipe']||[]).length)lines.push('TIPE 重点考察：'+d['ev_tipe'].join('、'));
+    if(d['ev_hrRecommend'])lines.push('HR 建议试用：'+d['ev_hrRecommend']);
+    if(d['ev_mgrRecommend'])lines.push('用人部门建议试用：'+d['ev_mgrRecommend']);
+    (d['scores']||[]).forEach(function(s){lines.push('['+s.dim+'·'+s.item+'] HR：'+(s.hr||'—')+'　用人部门：'+(s.mgr||'—')+'　综合：'+(s.final||'—'))});
+    txt=lines.join('\n');
+  }else{
+    var d2=r.data||{},lines2=['阶段：候选人登记 / DISC','姓名：'+r.name,'应聘职务：'+r.job,'填表日期：'+r.fillDate,
+      '性别：'+r.gender,'最高学历：'+r.education,'联络电话：'+r.phone,'招聘 HR：'+r.hr];
+    var dr=d2['_DISC']||{},sc=dr['得分']||{};
+    if(dr['型态'])lines2.push('DISC 型态：'+dr['型态']+'　主型：'+(dr['主型']||'')+'　辅助型：'+(dr['辅助型']||''));
+    if(sc.D)lines2.push('DISC 得分：D '+sc.D+' / I '+sc.I+' / S '+sc.S+' / C '+sc.C);
+    (d2['_工作']||[]).forEach(function(w,i){lines2.push('工作经历'+(i+1)+'：'+[w.work_s,w.work_e,w.work_co,w.work_title].filter(Boolean).join(' / '))});
+    (d2['_教育']||[]).forEach(function(e,i){lines2.push('教育'+(i+1)+'：'+[e.edu_s,e.edu_e,e.edu_sch,e.edu_deg].filter(Boolean).join(' / '))});
+    if(d2['希望待遇'])lines2.push('希望待遇：'+d2['希望待遇']);
+    txt=lines2.join('\n');
+  }
+  var box=document.getElementById('detail');
+  box.innerHTML='<div style="margin-bottom:8px;color:var(--brand);font-weight:700">记录详情 · '+esc(r.stage)+' · '+fmtTime(r.createdAt)+
+    '　<button class="link" onclick="document.getElementById(\'detail\').style.display=\'none\'">收起</button></div><pre>'+esc(txt)+'</pre>';
+  box.style.display='block';box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function del(id){
+  if(!confirm('确定删除这笔记录？'))return;
+  [REC_KEY,EVAL_REC_KEY,SENT_KEY].forEach(function(k){
+    try{localStorage.setItem(k,JSON.stringify(readKey(k).filter(function(x){return x.id!==id})))}catch(e){}
+  });
+  document.getElementById('detail').style.display='none';render();toast('已删除该笔记录');
+}
+function clearAll(){
+  if(!confirm('确定清空全部记录？此操作不可恢复，建议先导出 CSV 备份。'))return;
+  [REC_KEY,EVAL_REC_KEY,SENT_KEY].forEach(function(k){try{localStorage.setItem(k,'[]')}catch(e){}});
+  document.getElementById('detail').style.display='none';render();toast('已清空全部记录');
+}
+function csvCell(v){v=String(v==null?'':v);return '"'+v.replace(/"/g,'""')+'"'}
+function download(name,csv){var b=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a)}
+function exportAll(){
+  var a=filtered();if(!a.length){toast('暂无记录可导出');return}
+  var cols=[['记录ID','id'],['阶段','stage'],['记录时间','createdAt'],['姓名','name'],['应聘职务','job'],['填表日期','fillDate'],
+    ['性别','gender'],['最高学历','education'],['联络电话','phone'],['招聘HR','hr'],['DISC型态','disc']];
+  Object.keys(EVAL_LABELS).forEach(function(k){cols.push(['评估-'+EVAL_LABELS[k],k])});
+  EVAL_ITEMS.forEach(function(it){cols.push(['评分-'+it[0]+'/'+it[1]+'-HR','s_'+it[1]+'_hr'],['评分-'+it[0]+'/'+it[1]+'-用人部门','s_'+it[1]+'_mgr'],['评分-'+it[0]+'/'+it[1]+'-综合','s_'+it[1]+'_final'])});
+  cols.push(['DISC-D','dD'],['DISC-I','dI'],['DISC-S','dS'],['DISC-C','dC'],['收件HR邮箱','to'],['作业链接','link']);
+  function val(r,k){
+    var d=r.data||{};
+    if(k==='createdAt')return fmtTime(r.createdAt);
+    if(k.indexOf('s_')===0){var p=k.split('_'),s=((d['scores']||[]).filter(function(x){return x.item===p[1]})[0])||{};return s[p[2]]||''}
+    if(k.indexOf('d')===0&&k.length===2)return ((d['_DISC']||{})['得分']||{})[k[1]]||'';
+    if(k==='to')return d['to']||'';
+    if(k==='link')return r.link||'';
+    if(k.indexOf('ev_')===0)return (d[k]||'')+(Array.isArray(d[k])?d[k].join('、'):'');
+    return r[k]||'';
+  }
+  var head=cols.map(function(c){return c[0]});
+  var rows=a.map(function(r){return cols.map(function(c){var v=String(val(r,c[1])==null?'':val(r,c[1]));if(/^[=+\-@]/.test(v))v="'"+v;return v})});
+  download('应征记录_分析总表_'+new Date().toISOString().slice(0,10)+'.csv',[head].concat(rows).map(function(r){return r.map(csvCell).join(',')}).join('\r\n'));
+  toast('✓ 已导出 '+a.length+' 笔记录');
+}
+function exportSent(){
+  var a=allRecords().filter(function(r){return r.kind==='sent'});if(!a.length){toast('暂无发送记录可导出');return}
+  var head=['记录ID','发送时间','姓名','应聘职务','收件HR邮箱','DISC型态','填表日期','HR作业链接'];
+  var rows=a.map(function(r){return [r.id,fmtTime(r.createdAt),r.name,r.job,(r.data&&r.data.to||''),r.disc,r.fillDate,r.link]});
+  download('应征发送记录_'+new Date().toISOString().slice(0,10)+'.csv',[head].concat(rows).map(function(r){return r.map(csvCell).join(',')}).join('\r\n'));
+  toast('✓ 已导出 '+a.length+' 条发送记录');
+}
+try{if(sessionStorage.getItem(ADMIN_SESSION)==='1')unlock()}catch(e){}
+</script>
+</body>
+</html>
