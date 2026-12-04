@@ -1614,15 +1614,46 @@ function initRoleFromHash(){
 }
 /* 线上作业地址：邮件中的 HR / 主管链接一律指向这里 */
 var ONLINE_BASE='https://yuki114918.github.io/wpgholdings-platform/candidate-form.html';
-function makeHRLink(code){return ONLINE_BASE+'#ev-hr&d='+encodeURIComponent(code)}
-/* 资料码：UTF-8 安全的 base64 JSON */
+function makeHRLink(code){return ONLINE_BASE+'#ev-hr&d='+code}
+/* ===== 精简资料码 C1：只带 HR 作业必需字段 + 短键名 + base64url（无 %XX 乱码，链接缩短约 68%） ===== */
+var SLIM_MAP={n:'中文姓名',b:'出生年月日',e:'最高学历',j:'应聘职务',m:'面试主管',
+  inn:'介绍人姓名',ir:'介绍人关系',h:'希望待遇',od:'可上班日期',f:'被辞退',
+  fd:'被辞退说明',p:'联络电话',em:'E-mail',dt:'填表日期',sg:'签名',en:'英文姓名',g:'性别'};
+var SLIM_FAM={r:'fam_rel',n:'fam_name',w:'fam_work',a:'fam_addr'};
+var SLIM_WORK={y:'work_why',p:'work_pay',s:'work_s',e:'work_e',c:'work_co',t:'work_title'};
+function b64urlEncode(str){return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64urlDecode(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
+function slimCandidate(d){
+  var o={},rev={};Object.keys(SLIM_MAP).forEach(function(k){rev[SLIM_MAP[k]]=k});
+  Object.keys(rev).forEach(function(fk){var v=d[fk];if(v!==''&&v!=null&&typeof v!=='object')o[rev[fk]]=v});
+  if(d['_DISC']&&d['_DISC']['型态'])o.D=d['_DISC']['型态'];
+  if(d['_家庭']&&d['_家庭'].length)o.F=d['_家庭'].map(function(x){var t={};Object.keys(SLIM_FAM).forEach(function(k){if(x[SLIM_FAM[k]])t[k]=x[SLIM_FAM[k]]});return t});
+  if(d['_工作']&&d['_工作'].length)o.W=d['_工作'].map(function(x){var t={};Object.keys(SLIM_WORK).forEach(function(k){if(x[SLIM_WORK[k]])t[k]=x[SLIM_WORK[k]]});return t});
+  return o;
+}
+function expandCandidate(s){
+  var d={};Object.keys(SLIM_MAP).forEach(function(k){if(s[k]!=null)d[SLIM_MAP[k]]=s[k]});
+  if(s.D)d['_DISC']={型态:s.D};
+  if(s.F)d['_家庭']=s.F.map(function(t){var x={};Object.keys(SLIM_FAM).forEach(function(k){if(t[k])x[SLIM_FAM[k]]=t[k]});return x});
+  if(s.W)d['_工作']=s.W.map(function(t){var x={};Object.keys(SLIM_WORK).forEach(function(k){if(t[k])x[SLIM_WORK[k]]=t[k]});return x});
+  return d;
+}
+/* 资料码：候选人走精简 C1，其余（主管评核/回传）沿用 UTF-8 base64 JSON（兼容旧链接） */
 function encodeEvalCode(o){
-  try{return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
-  catch(e){toast('资料码生成失败');return ''}
+  try{
+    if(o&&o.type==='candidate'&&o.data)return 'C1'+b64urlEncode(JSON.stringify({v:1,t:'c',d:slimCandidate(o.data)}));
+    return btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  }catch(e){toast('资料码生成失败');return ''}
 }
 function decodeEvalCode(code){
-  try{return JSON.parse(decodeURIComponent(escape(atob(String(code||'').trim()))))}
-  catch(e){toast('资料码无法解析，请确认完整复制');return null}
+  try{
+    var s=String(code||'').trim();
+    if(s.slice(0,2)==='C1'){
+      var c=JSON.parse(b64urlDecode(s.slice(2)));
+      if(c&&c.t==='c')return {v:1,type:'candidate',data:expandCandidate(c.d||{})};
+    }
+    return JSON.parse(decodeURIComponent(escape(atob(s))));
+  }catch(e){toast('资料码无法解析，请确认完整复制');return null}
 }
 function copyText(id){
   var el=document.getElementById(id);el.select();
