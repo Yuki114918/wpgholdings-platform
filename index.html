@@ -2147,6 +2147,7 @@ function mergeEmployeeData() {
           <div class="m-card"><h3>职系分布</h3><div class="m-svg" id="mStructZhiXi"></div></div>
           <div class="m-card"><h3>职等分布</h3><div class="m-svg" id="mStructZhiDeng"></div></div>
           <div class="m-card"><h3>年龄区间</h3><div class="m-svg" id="mStructAge"></div></div>
+          <div class="m-card"><h3>出生代际（50后 / 60后 / 70后…）</h3><div class="m-svg" id="mStructGen"></div></div>
           <div class="m-card"><h3>年资区间</h3><div class="m-svg" id="mStructTenure"></div></div>
           <div class="m-card"><h3>区域分布</h3><div class="m-svg" id="mStructRegion"></div></div>
         </div>
@@ -4760,7 +4761,7 @@ async function wpgLoadMonthly() {
     if (!Array.isArray(m) || m.length < 50) return false;
     var last = m[m.length - 1];
     // 旧版 .enc（无 subRegion/gStruct/subRegionStruct）即便解密成功也判为过期，强制穿透到新鲜源
-    return !!(last && last.headcount != null && last.supConv && last.groups && last.subRegion && last.gStruct && last.subRegionStruct && last.regionStruct && last.zhiXiStruct);
+    return !!(last && last.headcount != null && last.supConv && last.groups && last.subRegion && last.gStruct && last.genBand && last.subRegionStruct && last.regionStruct && last.zhiXiStruct);
   });
   if (!ok) return false;
   await tryLoad('monthly-move.js.enc', function () {
@@ -4837,7 +4838,7 @@ function monthlyInit() {
   var asof = document.getElementById('monthlyAsOf');
   if (asof) asof.innerHTML = '📅 数据来源：数据源 · 人力资源「在职名册」月末快照（各月归档）。口径＝月末在职人数；集团按品佳 / 友尚 / 诠鼎合并为「诠鼎集团」。人员异动来自「WPG TW&CN 人员异动清册」。';
   var foot = document.getElementById('monthlyFoot');
-  if (foot) foot.innerHTML = 'ℹ️ 主管职转换 = 跨月按工号比对「主管标记」：新升（非主管→主管）、卸任（主管→非主管）、净＝新升 − 卸任。维度筛选（归属集团 / 子区域 / 工作区域 / 职系）优先取「归属集团」：① 趋势线、在职人数与平均年资 / 平均年龄 / 主管占比 KPI 均随筛选维度联动重算；② 选择归属集团时，人力结构图（性别 / 年龄 / 年资 / 职系 / 区域 / 主管占比）按该集团重算；③ 子区域 / 工作区域 / 职系 主要影响在职人数与趋势。职等结构为期末全集团口径。';
+  if (foot) foot.innerHTML = 'ℹ️ 主管职转换 = 跨月按工号比对「主管标记」：新升（非主管→主管）、卸任（主管→非主管）、净＝新升 − 卸任。维度筛选（归属集团 / 子区域 / 工作区域 / 职系）优先取「归属集团」：① 趋势线、在职人数与平均年资 / 平均年龄 / 主管占比 KPI 均随筛选维度联动重算；② 选择归属集团时，人力结构图（性别 / 年龄 / 出生代际 / 年资 / 职系 / 区域 / 主管占比）按该集团重算，出生代际按出生年份归段（50后=1950–1959，以此类推）并标注占比；③ 子区域 / 工作区域 / 职系 主要影响在职人数与趋势。职等结构为期末全集团口径。';
   monthlyPopulateFilters();
   var note = document.getElementById('monthlyFilterNote'); if (note) note.textContent = monthlyFilterNote();
   monthlyRender();
@@ -5011,7 +5012,7 @@ function monthlyRenderTrend(sel) {
 }
 function monthlyRenderStruct(sel) {
   var latest = sel.slice().sort().pop(), m = monthlyMetric(latest);
-  var ids = ['mStructSup', 'mStructGender', 'mStructFB', 'mStructZhiXi', 'mStructZhiDeng', 'mStructAge', 'mStructTenure', 'mStructRegion'];
+  var ids = ['mStructSup', 'mStructGender', 'mStructFB', 'mStructZhiXi', 'mStructZhiDeng', 'mStructAge', 'mStructGen', 'mStructTenure', 'mStructRegion'];
   if (!m) { ids.forEach(function (id) { var e = document.getElementById(id); if (e) e.innerHTML = '<div style="padding:16px;color:#94a3b8;">请选择月份</div>'; }); return; }
   var f = MONTHLY_FILTER;
   var gs = (f.group !== 'all' && m.gStruct && m.gStruct[f.group]) ? m.gStruct[f.group] : null;
@@ -5027,6 +5028,15 @@ function monthlyRenderStruct(sel) {
   document.getElementById('mStructZhiDeng').innerHTML = mHBar({ data: zd, height: zd.length * 24 + 20 });
   var AGO = ['20-24', '25-29', '30-34', '35-39', '40-44', '45-49', '50-54', '55-59', '60+'];
   document.getElementById('mStructAge').innerHTML = mHBar({ data: AGO.map(function (k) { return { label: k, value: (src.ageBand || {})[k] || 0 }; }), height: 260 });
+  // 出生代际：随当前筛选联动（集团取 gStruct[集团].genBand），仅显示有人数的代际，标签带占比
+  var GENO = ['40后及以前', '50后', '60后', '70后', '80后', '90后', '00后', '10后及以后'];
+  var gb = src.genBand || {}, gbTotal = GENO.reduce(function (a, k) { return a + (gb[k] || 0); }, 0);
+  var gd2 = GENO.filter(function (k) { return (gb[k] || 0) > 0; }).map(function (k) {
+    return { label: k + ' (' + (gbTotal ? ((gb[k] || 0) / gbTotal * 100).toFixed(1) : '0.0') + '%)', value: gb[k] || 0 };
+  });
+  document.getElementById('mStructGen').innerHTML = gd2.length
+    ? mHBar({ data: gd2, height: gd2.length * 30 + 20 })
+    : '<div style="padding:20px;text-align:center;color:#94a3b8;">该月无代际数据（旧版加密源）</div>';
   var TEO = ['<1', '1-2', '3-5', '6-10', '11-15', '16-20', '21+'];
   document.getElementById('mStructTenure').innerHTML = mHBar({ data: TEO.map(function (k) { return { label: k, value: (src.tenureBand || {})[k] || 0 }; }), height: 220 });
   var rg = Object.keys(src.region || {}).map(function (k) { return { label: k, value: src.region[k] }; }).sort(function (a, b) { return b.value - a.value; });
@@ -5082,9 +5092,9 @@ function monthlyRenderMoveTable() {
   function typeCell(e) { if (e.type === 'hire') return '🟢 入职'; if (e.type === 'leave') return '🔴 离职'; return '🟡 其他异动'; }
   var rows = f.slice(0, 300).map(function (e) {
     var otherCls = e.type === 'other' ? ' style="background:#fff8e6;"' : '';
-    return '<tr' + otherCls + '><td>' + e.ym + '</td><td>' + typeCell(e) + '</td><td>' + e.id + '</td><td>' + e.name + '</td><td>' + e.group + '</td><td>' + (e.sub || '未知') + '</td><td>' + (e.age != null ? e.age : '-') + '</td><td style="text-align:left;white-space:normal;min-width:200px;">' + e.reason + '</td></tr>';
+    return '<tr' + otherCls + '><td>' + e.ym + '</td><td>' + typeCell(e) + '</td><td>' + e.id + '</td><td>' + e.name + '</td><td>' + e.group + '</td><td>' + (e.sub || '未知') + '</td><td>' + (e.age != null ? e.age : '-') + '</td><td>' + (e.gen || '-') + '</td><td style="text-align:left;white-space:normal;min-width:200px;">' + e.reason + '</td></tr>';
   }).join('');
-  t.innerHTML = '<table class="m-tbl"><thead><tr><th>月份</th><th>类型</th><th>工号</th><th>姓名</th><th>集团</th><th>子区域</th><th>年龄</th><th>原因 / 事件</th></tr></thead><tbody>' + rows + '</tbody></table>' + (f.length > 300 ? '<div style="padding:8px;color:#94a3b8;font-size:12px;">仅显示前 300 笔（可用类型/集团/子区域/月份筛选缩小范围）</div>' : '');
+  t.innerHTML = '<table class="m-tbl"><thead><tr><th>月份</th><th>类型</th><th>工号</th><th>姓名</th><th>集团</th><th>子区域</th><th>年龄</th><th>代际</th><th>原因 / 事件</th></tr></thead><tbody>' + rows + '</tbody></table>' + (f.length > 300 ? '<div style="padding:8px;color:#94a3b8;font-size:12px;">仅显示前 300 笔（可用类型/集团/子区域/月份筛选缩小范围）</div>' : '');
 }
 
 function _eduFullTimeGradAge(edu) {
