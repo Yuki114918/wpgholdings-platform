@@ -189,6 +189,19 @@
   .codearea{width:100%;min-height:90px;font-family:Consolas,monospace;font-size:11px;word-break:break-all}
   .ev-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
   .ev-result{background:#F6FCF8;border:1px solid #A9D6BC;border-radius:8px;padding:12px 14px;margin-top:14px;font-size:13px;color:#1B7A43}
+  /* 提交后感谢页 */
+  .thanks-view{position:fixed;inset:0;z-index:9998;background:linear-gradient(160deg,#EEF6FD 0%,#F8FBFE 55%,#FFFFFF 100%);
+    display:flex;align-items:center;justify-content:center;padding:24px}
+  .thanks-card{background:#fff;border:1px solid #D8E6F2;border-radius:16px;box-shadow:0 14px 44px rgba(16,58,99,.13);
+    max-width:540px;width:100%;padding:40px 34px 32px;text-align:center}
+  .thanks-icon{width:72px;height:72px;border-radius:50%;background:#E4F5EA;color:#1B7A43;display:flex;
+    align-items:center;justify-content:center;margin:0 auto 20px}
+  .thanks-card h2{margin:0 0 12px;font-size:25px;color:#1B2733;letter-spacing:.5px}
+  .thanks-card p{margin:0 0 12px;font-size:14px;line-height:1.9;color:#44515E}
+  .thanks-card .thanks-strong{color:var(--brand);font-weight:700}
+  .thanks-card .thanks-tip{margin-top:20px;padding:12px 14px;background:#FFF8E9;border:1px solid #F0DDAE;
+    border-radius:8px;font-size:12.5px;color:#8A5B00;line-height:1.8;text-align:left}
+  .thanks-card .thanks-foot{margin-top:22px;font-size:12px;color:#8B98A5}
   @media(max-width:760px){.ev-grid{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:640px){.rolebar .rb-hint{margin-left:0;width:100%}}
   @media(max-width:640px){.ev-grid{grid-template-columns:1fr}}
@@ -698,6 +711,20 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<!-- 候选人提交后感谢页（覆盖整个页面；刷新或重新打开即为空白表单） -->
+<div class="thanks-view" id="thanksView" style="display:none">
+  <div class="thanks-card">
+    <div class="thanks-icon">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <h2>感谢您的填写</h2>
+    <p>您的应征资料已透过邮件提交给招聘 HR，<br>请<span class="thanks-strong">确认邮件已成功送出</span>，并耐心等候后续通知。</p>
+    <p>HR 会透过邮件中的作业链接继续面试评核流程，<br>您无需再进行其他操作。</p>
+    <div class="thanks-tip">若邮件客户端未自动开启、或不确定邮件是否送出，请直接联络招聘窗口 HR 协助处理。本页资料仅留存在本机浏览器，关闭本页后不会自动带出。</div>
+    <div class="thanks-foot">大联大控股 · CN 区人力资源</div>
+  </div>
+</div>
+
 <script>
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2200)}
 
@@ -869,8 +896,8 @@ function restoreForm(d){
   });
   document.getElementById('agreed').checked=true;
 }
-function startNext(){
-  if(!confirm('将清空当前表单，开始下一位候选人填写。已保存的记录与 DISC 结果不会删除。确定吗？'))return;
+/* 清空当前填写内容：供「开始下一位」与「发邮件后自动归零」共用；不动任何已保存记录 */
+function clearCandidateForm(){
   try{localStorage.removeItem(DISC_CUR)}catch(e){}
   currentDisc=null;
   var els=document.querySelectorAll('#cform input,#cform select,#cform textarea');
@@ -878,15 +905,27 @@ function startNext(){
     if(e.type==='checkbox'||e.type==='radio')e.checked=false;
     else e.value='';
   });
+  var pick=document.getElementById('hrPick');if(pick)pick.value='';
   [['教育',3],['工作',3],['培训',2],['家庭',3]].forEach(function(p){fillTable(p[0],[])});
-  document.getElementById('photo').value='';
-  document.getElementById('photoPrev').innerHTML='贴相片处<br>（点击上传）';
+  var photo=document.getElementById('photo');if(photo)photo.value='';
+  var prev=document.getElementById('photoPrev');if(prev)prev.innerHTML='贴相片处<br>（点击上传）';
   document.getElementById('discResult').style.display='none';
   document.getElementById('discChart').innerHTML='';
   document.getElementById('discSummary').innerHTML='';
   unlockDisc();
+}
+function startNext(){
+  if(!confirm('将清空当前表单，开始下一位候选人填写。已保存的记录与 DISC 结果不会删除。确定吗？'))return;
+  clearCandidateForm();
   toast('✓ 已清空当前表单，可以开始下一位填写');
 }
+/* 提交后显示感谢页；刷新或重新打开链接时表单为空白 */
+function showThanks(){
+  var t=document.getElementById('thanksView');
+  if(t){t.style.display='flex';window.scrollTo(0,0)}
+  try{document.body.style.overflow='hidden'}catch(e){}
+}
+function openMailClient(href){window.location.href=href}
 function initDisc(){
   buildDiscGrid();
   try{
@@ -1136,8 +1175,10 @@ function sendMail(){
     '—— 本邮件由线上应征表单自动生成';
   var href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent('应征人员资料─'+name+(job?'─应征'+job:''))+'&body='+encodeURIComponent(body);
   saveSentRecord({name:name,job:job,to:to,link:link,code:code,data:d});
-  window.location.href=href;
-  setTimeout(function(){toast('✓ 已打开邮件客户端；HR 点邮件中的链接即可开始作业，发送记录已留痕')},400);
+  clearCandidateForm();
+  showThanks();
+  openMailClient(href);
+  setTimeout(function(){toast('✓ 邮件已生成并留痕；表单已归零，下一位填写会从空白开始')},400);
 }
 // 记住 HR 邮箱
 try{document.getElementById('hrEmail').value=localStorage.getItem('wpg_hr_email')||''}catch(e){}
