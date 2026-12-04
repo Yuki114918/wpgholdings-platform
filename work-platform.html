@@ -4768,7 +4768,10 @@ async function wpgLoadMonthly() {
   if (!ok) return false;
   await tryLoad('monthly-move.js.enc', function () {
     var mv = window.MONTHLY_MOVE;
-    return !!(mv && mv.byMonth && Object.keys(mv.byMonth).length >= 50);
+    // 语义守卫：旧快照近期明细无 gen 字段，判为过期强制穿透到新鲜源
+    var ev = (mv && mv.recentEvents) || [];
+    var hasGen = ev.length > 0 && ev.some(function (e) { return !!e.gen; });
+    return !!(mv && mv.byMonth && Object.keys(mv.byMonth).length >= 50 && hasGen);
   });
   return true;
 }
