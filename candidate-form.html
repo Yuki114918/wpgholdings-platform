@@ -90,6 +90,15 @@
   .foot{margin-top:20px;text-align:center;font-size:12px;color:var(--muted)}
   /* 填写记录面板 */
   .btn-rec{background:#FFF4E5;color:#B26A00;border:1px solid #F0D9A8}
+  .btn-sendrec{background:#E8F5EC;color:#1B7A43;border:1px solid #A9D6BC}
+  .btn-admin{background:#EEF3FA;color:#0B5FA5;border:1px solid #C9D9EC}
+  .eval-record-btn.locked{background:#EEF3FA;color:#0B5FA5;border-color:#C9D9EC}
+  .pin-modal{max-width:400px}
+  .pin-row{margin:10px 0}
+  .pin-row label{display:block;font-size:13px;color:var(--brand);font-weight:600;margin-bottom:6px}
+  .pin-row input{width:100%;padding:10px 12px;font-size:15px;letter-spacing:2px}
+  .pin-hint{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:10px}
+  .send-code{font-family:Consolas,Monaco,monospace;font-size:11.5px;word-break:break-all;max-width:520px}
   .modal-mask{position:fixed;inset:0;background:rgba(15,30,50,.45);z-index:120;display:flex;align-items:flex-start;justify-content:center;padding:42px 14px;overflow:auto}
   .modal{background:#fff;border-radius:12px;width:100%;max-width:1040px;box-shadow:0 16px 48px rgba(0,30,70,.28);overflow:hidden}
   .modal-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff}
@@ -213,8 +222,8 @@
     <button type="button" class="rb-btn on" data-role-btn="candidate" onclick="setRole('candidate')">① 候选人填写</button>
     <button type="button" class="rb-btn" data-role-btn="hr" onclick="setRole('hr')">② HR 补录／派送</button>
     <button type="button" class="rb-btn" data-role-btn="manager" onclick="setRole('manager')">③ 主管评核</button>
-    <button type="button" class="eval-record-btn" onclick="openRecords()">填写记录 / 导出比对总表</button>
-    <span class="rb-hint">同一页面三种角色视图，记录均保存在本机浏览器</span>
+    <button type="button" class="eval-record-btn locked" onclick="openRecords()">🔒 填写记录 / 导出比对总表（管理员）</button>
+    <span class="rb-hint">同一页面三种角色视图；填写记录管理员可见，发送记录每次发邮件自动留痕</span>
   </div>
   <header class="top role-cand">
     <img class="logo" src="xiao-i-logo.png" alt="小 I · HR 智能助理">
@@ -289,7 +298,7 @@
         <div class="fld full"><label>通讯地址</label><input type="text" name="通讯地址"></div>
         <div class="fld full"><label>户口地址</label><input type="text" name="户口地址"></div>
         <div class="fld"><label>联络电话 <span class="req">*</span></label><input type="tel" name="联络电话" required></div>
-        <div class="fld"><label>E-mail</label><input type="email" name="E-mail"></div>
+        <div class="fld"><label>E-mail <span class="req">*</span></label><input type="email" name="E-mail" required></div>
         <div class="fld"><label>QQ</label><input type="text" name="QQ"></div>
         <div class="fld"><label>微信</label><input type="text" name="微信"></div>
       </div>
@@ -298,11 +307,11 @@
 
   <!-- 学历与状态 -->
   <details class="sec">
-    <summary>三、学历与个人状态 <span class="badge">本区块均为必填</span></summary>
+    <summary>三、学历与个人状态 <span class="badge">除「学历证号码」外均为必填</span></summary>
     <div class="sec-body">
       <div class="grid">
         <div class="fld"><label>最高学历 <span class="req">*</span></label><input type="text" name="最高学历" placeholder="如：本科／硕士／大专" required></div>
-        <div class="fld"><label>学历证号码 <span class="req">*</span></label><input type="text" name="学历证号码" required></div>
+        <div class="fld"><label>学历证号码</label><input type="text" name="学历证号码"></div>
         <div class="fld"><label>毕业年份 <span class="req">*</span></label><input type="text" name="毕业年份" placeholder="如：2024" required></div>
         <div class="fld"><label>英语程度 <span class="req">*</span></label><input type="text" name="英语程度" placeholder="如： CET-6／可读写／流利" required></div>
       </div>
@@ -685,7 +694,8 @@
     <button type="button" class="btn btn-line" onclick="copyAll()">复制全文</button>
     <button type="button" class="btn btn-line" onclick="sendMail()">发邮件给 HR</button>
     <button type="button" class="btn btn-line" onclick="window.print()">打印</button>
-    <button type="button" class="btn btn-rec" onclick="openRecords()">填写记录</button>
+    <button type="button" class="btn btn-sendrec" onclick="openSentRecords()">📤 发送记录</button>
+    <button type="button" class="btn btn-admin" onclick="openRecords()">🔒 填写记录（管理员）</button>
     <button type="button" class="btn btn-ghost" id="btnNext" onclick="startNext()" style="display:none">开始下一位</button>
   </div>
 </div>
@@ -730,6 +740,56 @@
         </table>
       </div>
       <div id="recDetail" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 管理员口令弹窗 -->
+<div class="modal-mask" id="pinModal" style="display:none">
+  <div class="modal pin-modal">
+    <div class="modal-hd">
+      <h3>🔒 管理员验证</h3>
+      <button type="button" class="modal-x" onclick="closePinModal()" title="关闭">✕</button>
+    </div>
+    <div class="modal-bd">
+      <div class="rec-notice">填写记录含应征者完整个人资料与评估内容，仅限 HR 管理员查看。请输入管理员口令。</div>
+      <div class="pin-row"><label>管理员口令</label><input type="password" id="pinInput" placeholder="请输入口令" onkeydown="if(event.key==='Enter')confirmPin()"></div>
+      <div id="pinErr" style="color:#C0392B;font-size:13px;min-height:18px"></div>
+      <div class="rec-tools" style="margin-top:6px">
+        <button type="button" class="btn btn-primary" onclick="confirmPin()">验证并查看</button>
+        <button type="button" class="btn btn-line" onclick="openChangePin()">修改口令</button>
+      </div>
+      <div class="pin-hint">说明：口令与记录均保存在本机浏览器，仅作界面隔离、防止误看，不是真正的权限管控；清除浏览器数据后口令会恢复默认值。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 发送记录面板（每次点「发邮件给 HR」自动写入） -->
+<div class="modal-mask" id="sentModal" style="display:none">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3>📤 发送记录 · 每次「发邮件给 HR」自动留痕</h3>
+      <button type="button" class="modal-x" onclick="closeSentRecords()" title="关闭">✕</button>
+    </div>
+    <div class="modal-bd">
+      <div class="rec-notice">
+        <b>说明：</b>每点一次「发邮件给 HR」，就在此留下一条发送记录（时间、姓名、应聘职务、收件 HR、资料链接、DISC、是否确认投递）。
+        发送记录<b>只证明本机点过发送动作</b>，不代表邮件已成功送达；实际投递请以邮件客户端已发送邮件夹为准。
+        记录仅存本机浏览器，可导出 CSV 供比对。
+      </div>
+      <div class="rec-stats" id="sentStats"></div>
+      <div class="rec-tools">
+        <button type="button" class="btn btn-primary" onclick="exportSentCSV()">导出发送记录 CSV</button>
+        <button type="button" class="btn btn-ghost" onclick="renderSentRecords()">刷新列表</button>
+        <button type="button" class="btn btn-del" onclick="clearSentRecords()">清空发送记录</button>
+      </div>
+      <div class="rec-table-wrap">
+        <table class="rec-table">
+          <thead><tr><th>#</th><th>发送时间</th><th>姓名</th><th>应聘职务</th><th>收件 HR 邮箱</th><th>DISC</th><th>作业链接</th><th>操作</th></tr></thead>
+          <tbody id="sentTbody"></tbody>
+        </table>
+      </div>
+      <div id="sentDetail" style="display:none"></div>
     </div>
   </div>
 </div>
@@ -1157,18 +1217,99 @@ function fallbackCopy(txt){
 function sendMail(){
   if(!check())return;
   var to=document.getElementById('hrEmail').value.trim();
+  if(!to){toast('请先在上方填写 HR 收件邮箱');document.getElementById('hrEmail').focus();return}
   var d=collect();var name=d['中文姓名']||'应征者';var job=d['应聘职务']||'';
   var code=encodeEvalCode({v:1,type:'candidate',data:d});
-  var body='HR 您好：\n\n附件为应征人员资料，请查收。\n（本邮件由线上表单生成；相片请另行附上）\n\n'+plainText(d)+
-    '\n\n────────────────────────\n【候选人资料码】请在「② HR 补录／派送」视图粘贴此码，即可自动带入面试评估表：\n'+code+'\n────────────────────────';
+  var link=makeHRLink(code);
+  var body='HR 您好：\n\n'+
+    '应征人员「'+name+'」'+(job?('（应征 '+job+'）'):'')+'已完成线上应征资料填写，请查收。\n'+
+    '请直接点击下列链接进入 HR 作业区，系统会自动带入资料，您可接着进行面试评估表补录与后续派送：\n\n'+
+    link+'\n\n'+
+    '（若邮件中链接无法点击，请复制上方完整网址到浏览器开启。内含应征者个人资料，请勿转发。）\n\n'+
+    '姓名：'+name+'\n应聘职务：'+job+'\n填表日期：'+(d['填表日期']||'')+'\n'+
+    '联络电话：'+(d['联络电话']||'')+'\nE-mail：'+(d['E-mail']||'')+'\n\n'+
+    '—— 本邮件由线上应征表单自动生成';
   var href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent('应征人员资料─'+name+(job?'─应征'+job:''))+'&body='+encodeURIComponent(body);
-  if(!to){toast('请先在上方填写 HR 收件邮箱');document.getElementById('hrEmail').focus();return}
+  saveSentRecord({name:name,job:job,to:to,link:link,code:code,data:d});
   window.location.href=href;
-  setTimeout(function(){toast('✓ 已打开邮件客户端，请确认后发送；相片请另行附上')},400);
+  setTimeout(function(){toast('✓ 已打开邮件客户端；HR 点邮件中的链接即可开始作业，发送记录已留痕')},400);
 }
 // 记住 HR 邮箱
 try{document.getElementById('hrEmail').value=localStorage.getItem('wpg_hr_email')||''}catch(e){}
 document.getElementById('hrEmail').addEventListener('change',function(){try{localStorage.setItem('wpg_hr_email',this.value.trim())}catch(e){}});
+
+/* ============ 发送记录（每次点「发邮件给 HR」留痕，独立于管理员填写记录） ============ */
+var SENT_KEY='wpg_sent_records_v1';
+function loadSent(){try{var a=JSON.parse(localStorage.getItem(SENT_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function persistSent(a){try{localStorage.setItem(SENT_KEY,JSON.stringify(a));return true}catch(e){toast('本机存储已满');return false}}
+function saveSentRecord(o){
+  var a=loadSent(),now=new Date();
+  var dr=(o.data&&o.data['_DISC'])||{};
+  a.unshift({
+    id:now.getTime()+'-'+Math.random().toString(36).slice(2,7),
+    createdAt:now.toISOString(),
+    name:o.name||'',job:o.job||'',to:o.to||'',link:o.link||'',code:o.code||'',
+    disc:dr['型态']||'',
+    fillDate:(o.data&&o.data['填表日期'])||'',
+    data:o.data||{}
+  });
+  persistSent(a);
+}
+function openSentRecords(){renderSentRecords();document.getElementById('sentModal').style.display='flex'}
+function closeSentRecords(){document.getElementById('sentModal').style.display='none';document.getElementById('sentDetail').style.display='none'}
+function renderSentRecords(){
+  var a=loadSent(),tb=document.getElementById('sentTbody');tb.innerHTML='';
+  var st=document.getElementById('sentStats');
+  st.innerHTML='<div class="stat-line"><b>累计发送：</b>'+a.length+' 次'+(a.length?('　<b>最近一次：</b>'+fmtTime(a[0].createdAt)):'')+'</div>'+
+    '<div class="stat-line"><b>收件 HR 分布：</b>'+countBy(a,'to')+'</div>';
+  if(!a.length){
+    tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">暂无发送记录。点「发邮件给 HR」后会自动留一笔。</td></tr>';
+    return;
+  }
+  a.forEach(function(r,i){
+    var tr=document.createElement('tr');
+    tr.innerHTML=
+      '<td>'+(i+1)+'</td><td>'+fmtTime(r.createdAt)+'</td><td>'+escapeHtml(r.name||'—')+'</td>'+
+      '<td>'+escapeHtml(r.job||'—')+'</td><td>'+escapeHtml(r.to||'—')+'</td><td>'+escapeHtml(r.disc||'—')+'</td>'+
+      '<td><button class="rec-link" onclick="viewSentRecord(\''+r.id+'\')">查看链接</button></td>'+
+      '<td><button class="rec-del" onclick="deleteSentRecord(\''+r.id+'\')">删除</button></td>';
+    tb.appendChild(tr);
+  });
+}
+function viewSentRecord(id){
+  var r=null;loadSent().forEach(function(x){if(x.id===id)r=x});if(!r)return;
+  var box=document.getElementById('sentDetail');
+  box.innerHTML='<div style="margin-bottom:8px;color:var(--brand);font-weight:700">发送详情 · '+fmtTime(r.createdAt)+'　'+
+    '<button class="rec-link" onclick="document.getElementById(\'sentDetail\').style.display=\'none\'">收起</button></div>'+
+    '<pre>收件 HR：'+escapeHtml(r.to||'')+'\n姓名：'+escapeHtml(r.name||'')+'\n应聘职务：'+escapeHtml(r.job||'')+
+    '\nDISC：'+escapeHtml(r.disc||'')+'\n填表日期：'+escapeHtml(r.fillDate||'')+'\n\nHR 作业链接：\n'+escapeHtml(r.link||'')+'</pre>'+
+    '<div class="rec-tools" style="margin-top:8px"><button class="btn btn-line" onclick="copySentLink(\''+r.id+'\')">复制此链接</button></div>';
+  box.style.display='block';box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function copySentLink(id){
+  var r=null;loadSent().forEach(function(x){if(x.id===id)r=x});if(!r)return;
+  fallbackCopy(r.link);toast('✓ HR 作业链接已复制');
+}
+function deleteSentRecord(id){
+  if(!confirm('确定删除这条发送记录？'))return;
+  persistSent(loadSent().filter(function(x){return x.id!==id}));
+  document.getElementById('sentDetail').style.display='none';renderSentRecords();toast('已删除该条发送记录');
+}
+function clearSentRecords(){
+  if(!confirm('确定清空全部发送记录？此操作不可恢复。'))return;
+  persistSent([]);document.getElementById('sentDetail').style.display='none';renderSentRecords();toast('已清空发送记录');
+}
+function exportSentCSV(){
+  var a=loadSent();if(!a.length){toast('暂无发送记录可导出');return}
+  var head=['记录ID','发送时间','姓名','应聘职务','收件HR邮箱','DISC型态','填表日期','HR作业链接'];
+  var rows=a.map(function(r){return [r.id,fmtTime(r.createdAt),r.name,r.job,r.to,r.disc,r.fillDate,r.link]});
+  var csv=[head].concat(rows).map(function(row){return row.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  var url=URL.createObjectURL(blob),a2=document.createElement('a');
+  a2.href=url;a2.download='应征发送记录_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a2);a2.click();document.body.removeChild(a2);URL.revokeObjectURL(url);
+  toast('✓ 已导出 '+a.length+' 条发送记录');
+}
 
 /* ============ 填写记录（本机 localStorage · 供后期分析） ============ */
 var REC_KEY='wpg_candidate_records_v1';
@@ -1233,10 +1374,43 @@ function onFilterChange(){
   curStage=document.getElementById('recStageFilter').value;
   renderRecords();
 }
-function openRecords(){curHR=document.getElementById('recFilter').value;renderRecords();document.getElementById('recModal').style.display='flex'}
+/* 管理员口令：纯前端界面隔离，防误看，非真正权限管控 */
+var ADMIN_PIN_KEY='wpg_admin_pin', ADMIN_SESSION='wpg_admin_unlocked', DEFAULT_PIN='WPG2026';
+var adminOK=false;
+try{adminOK=sessionStorage.getItem(ADMIN_SESSION)==='1'}catch(e){}
+function getAdminPin(){try{return localStorage.getItem(ADMIN_PIN_KEY)||DEFAULT_PIN}catch(e){return DEFAULT_PIN}}
+function openRecords(){
+  if(!adminOK){openPinModal();return}
+  curHR=document.getElementById('recFilter').value;renderRecords();document.getElementById('recModal').style.display='flex';
+}
 function closeRecords(){document.getElementById('recModal').style.display='none';document.getElementById('recDetail').style.display='none'}
+function openPinModal(){
+  document.getElementById('pinInput').value='';document.getElementById('pinErr').textContent='';
+  document.getElementById('pinModal').style.display='flex';
+  setTimeout(function(){document.getElementById('pinInput').focus()},80);
+}
+function closePinModal(){document.getElementById('pinModal').style.display='none'}
+function confirmPin(){
+  var v=document.getElementById('pinInput').value.trim();
+  if(v===getAdminPin()){
+    adminOK=true;try{sessionStorage.setItem(ADMIN_SESSION,'1')}catch(e){};closePinModal();
+    curHR=document.getElementById('recFilter').value;renderRecords();document.getElementById('recModal').style.display='flex';
+  }else{document.getElementById('pinErr').textContent='口令不正确，请重新输入';}
+}
+function openChangePin(){
+  var old=prompt('请输入当前管理员口令：');
+  if(old===null)return;
+  if(old.trim()!==getAdminPin()){toast('当前口令不正确');return}
+  var np=prompt('请输入新口令（至少 4 位）：');
+  if(np===null)return;
+  np=np.trim();
+  if(np.length<4){toast('新口令至少 4 位');return}
+  try{localStorage.setItem(ADMIN_PIN_KEY,np);toast('✓ 管理员口令已修改')}catch(e){toast('保存失败')}
+}
 document.getElementById('recModal').addEventListener('click',function(e){if(e.target===this)closeRecords()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeRecords()});
+document.getElementById('pinModal').addEventListener('click',function(e){if(e.target===this)closePinModal()});
+document.getElementById('sentModal').addEventListener('click',function(e){if(e.target===this)closeSentRecords()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeRecords();closePinModal();closeSentRecords()}});
 
 function countBy(recs,field){
   var m={};recs.forEach(function(r){var k=r[field]||'未填';m[k]=(m[k]||0)+1});
@@ -1489,10 +1663,14 @@ function setRole(role){
 }
 function initRoleFromHash(){
   var h=(location.hash||'').replace(/^#/,'');
-  if(h==='ev-hr')setRole('hr');
-  else if(h==='ev-manager')setRole('manager');
+  var role=h.split('&')[0];
+  if(role==='ev-hr')setRole('hr');
+  else if(role==='ev-manager')setRole('manager');
   else setRole('candidate');
 }
+/* 线上作业地址：邮件中的 HR / 主管链接一律指向这里 */
+var ONLINE_BASE='https://yuki114918.github.io/wpgholdings-platform/candidate-form.html';
+function makeHRLink(code){return ONLINE_BASE+'#ev-hr&d='+encodeURIComponent(code)}
 /* 资料码：UTF-8 安全的 base64 JSON */
 function encodeEvalCode(o){
   try{return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
@@ -1645,8 +1823,8 @@ function managerPackage(){
 }
 function genManagerLink(){
   var p=managerPackage();if(!p)return;
-  var code=encodeEvalCode(p),base=location.href.split('#')[0];
-  var link=base+'#ev-manager&d='+encodeURIComponent(code);
+  var code=encodeEvalCode(p);
+  var link=ONLINE_BASE+'#ev-manager&d='+encodeURIComponent(code);
   document.getElementById('evManagerLink').value=link;
   document.getElementById('evManagerLinkBox').style.display='block';
   saveEvalRecord('HR派送');
@@ -1691,19 +1869,29 @@ function mailManagerReturn(){
   var code=document.getElementById('evReturnOut').value,to=document.getElementById('hrEmail').value.trim();
   if(!to){toast('请先在「① 候选人填写」视图填写 HR 收件邮箱');return}
   var o=evalSnapshot();
-  var body='HR 您好：\n\n主管已完成面试评估表评核，回传码如下：\n\n'+code+'\n\n候选人：'+(o['ev_name']||'')+'　应聘岗位：'+(o['ev_job']||'');
+  var link=ONLINE_BASE+'#ev-hr&d='+encodeURIComponent(code);
+  var body='HR 您好：\n\n主管已完成「'+(o['ev_name']||'')+'」的面试评估表评核。\n'+
+    '请点击下列链接进入 HR 作业区，系统会自动载入评核结果，确认无误后即可归档：\n\n'+link+
+    '\n\n（若链接无法点击，请复制上方完整网址到浏览器开启。）\n\n应聘岗位：'+(o['ev_job']||'')+'　是否建议试用：'+(o['ev_mgrRecommend']||'');
   window.location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent('主管评核回传─'+(o['ev_name']||''))+'&body='+encodeURIComponent(body);
 }
-function loadManagerLinkFromHash(){
+function loadLinkFromHash(){
   var h=location.hash||'';
   var m=h.match(/[#&]d=([^&]+)/);
   if(!m)return;
   var o=decodeEvalCode(decodeURIComponent(m[1]));
-  if(o&&o.type==='manager_link'&&o.data){applyEvalSnapshot(o.data);toast('✓ 已从链接载入候选人资料与 HR 补录内容')}
+  if(!o)return;
+  if(o.type==='candidate'&&o.data){fillEvalFromCandidate(o.data);toast('✓ 已从链接带入候选人资料，请进行 HR 补录')}
+  else if(o.type==='manager_link'&&o.data){applyEvalSnapshot(o.data);toast('✓ 已从链接载入面试评核内容')}
+  else if(o.type==='manager_return'&&o.data){
+    applyEvalSnapshot(o.data);
+    var box=document.getElementById('evReturnCode');if(box)box.value=decodeURIComponent(m[1]);
+    toast('✓ 已载入主管评核结果，确认无误后点「归档主管评核结果」');
+  }
 }
 initDisc();
 buildEvalScoreTable();
-loadManagerLinkFromHash();
+loadLinkFromHash();
 initRoleFromHash();
 </script>
 </body>
