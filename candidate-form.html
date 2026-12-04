@@ -100,6 +100,9 @@
   .rec-stats{background:#F7F9FC;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:13px}
   .stat-line{margin:3px 0;line-height:1.7}
   .rec-empty{color:var(--muted);font-size:13px}
+  .rec-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:13px;color:var(--brand);font-weight:600}
+  .rec-filter select{width:auto;min-width:170px;padding:6px 10px}
+  .rec-filter .hint{font-weight:400;font-size:12px;color:var(--muted)}
   .rec-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
   .rec-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:420px}
   table.rec-table{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
@@ -140,8 +143,9 @@
 
   <div class="mailrow">
     <label>HR 收件邮箱：</label>
-    <input type="email" id="hrEmail" placeholder="请填写招聘窗口邮箱，用于一键发送" autocomplete="off">
-    <span style="color:var(--muted)">（仅保存在本机，用于生成邮件）</span>
+    <input type="email" id="hrEmail" list="hrEmails" placeholder="可下拉选择招聘 HR，或手动填写邮箱" autocomplete="off">
+    <datalist id="hrEmails"></datalist>
+    <span style="color:var(--muted)">（在下方选「招聘窗口 HR」会自动带入；仅保存在本机）</span>
   </div>
 
   <form id="cform" autocomplete="on">
@@ -158,7 +162,10 @@
         <input type="text" name="签名" placeholder="请输入姓名作为电子签名" required>
         <span style="color:var(--muted);font-size:12px">（线上填写以打字姓名代替亲笔签名）</span>
       </div>
-      <div class="grid" style="margin-top:14px">
+      <div class="grid c3" style="margin-top:14px">
+        <div class="fld"><label>招聘窗口 HR</label>
+          <select id="hrPick" name="招聘窗口HR"><option value="">请选择</option></select>
+        </div>
         <div class="fld"><label>面试主管</label><input type="text" name="面试主管"></div>
         <div class="fld"><label>分机</label><input type="text" name="分机"></div>
       </div>
@@ -418,6 +425,11 @@
         这些记录<b>只存在当前这台设备的浏览器</b>，不会上传服务器；换设备、清除浏览器数据或换无痕窗口都会看不到。
         请定期点「导出分析总表」下载 CSV 备份，汇集后即可用 Excel 做透视/统计分析。
       </div>
+      <div class="rec-filter">
+        <label>筛选招聘 HR：</label>
+        <select id="recFilter" onchange="onFilterChange()"><option value="">全部 HR</option></select>
+        <span class="hint" id="filterHint"></span>
+      </div>
       <div class="rec-stats" id="recStats"></div>
       <div class="rec-tools">
         <button type="button" class="btn btn-primary" onclick="exportRecordsCSV()">导出分析总表 CSV</button>
@@ -437,6 +449,31 @@
 
 <script>
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2200)}
+
+/* 招聘窗口 HR 名单：以后增删只改这里 */
+var HR_LIST=[
+  {name:'胡吉青（Mandy）',email:'Mandy.hu@cn.wpgholdings.com'},
+  {name:'林婷婷（Zoe）',  email:'Zoe.Lin@cn.wpgholdings.com'},
+  {name:'潘琳（Penny）',   email:'Penny.pan@cn.wpgholdings.com'},
+  {name:'房方（Chloe）',   email:'Chloe.fang@cn.wpgholdings.com'}
+];
+(function initHR(){
+  var dl=document.getElementById('hrEmails'),pick=document.getElementById('hrPick'),flt=document.getElementById('recFilter');
+  HR_LIST.forEach(function(h){
+    var o=document.createElement('option');o.value=h.email;o.label=h.name;dl.appendChild(o);
+    var s=document.createElement('option');s.value=h.name;s.textContent=h.name;pick.appendChild(s);
+    var f=document.createElement('option');f.value=h.name;f.textContent=h.name;flt.appendChild(f);
+  });
+  pick.addEventListener('change',function(){
+    for(var i=0;i<HR_LIST.length;i++){
+      if(HR_LIST[i].name===this.value){
+        document.getElementById('hrEmail').value=HR_LIST[i].email;
+        try{localStorage.setItem('wpg_hr_email',HR_LIST[i].email)}catch(e){}
+        break;
+      }
+    }
+  });
+})();
 
 // 相片预览（本机）
 document.getElementById('photo').addEventListener('change',function(e){
@@ -469,7 +506,7 @@ function renumber(k){
 }
 
 // 收集单值字段（按文档顺序）
-var SIMPLE=['签名','面试主管','分机','中文姓名','英文姓名','应聘职务','填表日期','性别','出生年月日','身份证号','血型','星座','通讯地址','户口地址','联络电话','E-mail','QQ','微信',
+var SIMPLE=['签名','招聘窗口HR','面试主管','分机','中文姓名','英文姓名','应聘职务','填表日期','性别','出生年月日','身份证号','血型','星座','通讯地址','户口地址','联络电话','E-mail','QQ','微信',
 '最高学历','学历证号码','毕业年份','英语程度','学历性质','健康状况','健康状况说明','婚姻状况','怀孕月数','行为状况','计算机应用','计算机其它','公司内亲友','亲友姓名','亲友关系','介绍人姓名','介绍人关系',
 '被辞退','被辞退说明','劳动纠纷','劳动纠纷说明','希望待遇','可上班日期','第一次面谈评语','一面主谈人','一面日期','第二次面谈评语','二面主谈人','二面日期'];
 function val(nm){
@@ -509,7 +546,7 @@ function submitForm(){
 }
 function rowsForExcel(d){
   var rows=[['应征人员基本资料表','']];
-  var L=[['中文姓名','中文姓名'],['英文姓名','英文姓名'],['应聘职务','应聘职务'],['填表日期','填表日期'],['性别','性别'],['出生年月日','出生年月日'],['身份证号','身份证号'],['血型','血型'],['星座','星座'],['通讯地址','通讯地址'],['户口地址','户口地址'],['联络电话','联络电话'],['E-mail','E-mail'],['QQ','QQ'],['微信','微信'],
+  var L=[['招聘窗口HR','招聘窗口HR'],['中文姓名','中文姓名'],['英文姓名','英文姓名'],['应聘职务','应聘职务'],['填表日期','填表日期'],['性别','性别'],['出生年月日','出生年月日'],['身份证号','身份证号'],['血型','血型'],['星座','星座'],['通讯地址','通讯地址'],['户口地址','户口地址'],['联络电话','联络电话'],['E-mail','E-mail'],['QQ','QQ'],['微信','微信'],
   ['最高学历','最高学历'],['学历证号码','学历证号码'],['毕业年份','毕业年份'],['英语程度','英语程度'],['学历性质','学历性质'],['健康状况',(d['健康状况']==='是'&&d['健康状况说明'])?'是（'+d['健康状况说明']+'）':d['健康状况']],['婚姻状况','婚姻状况'],['行为状况','行为状况'],['计算机应用',(d['计算机应用']&&d['计算机其它'])?d['计算机应用']+'、'+d['计算机其它']:'计算机应用'],['公司内亲友',(d['公司内亲友']==='有')?'有：'+d['亲友姓名']+'（'+d['亲友关系']+'）':d['公司内亲友']],['介绍人',(d['介绍人姓名']||d['介绍人关系'])?(d['介绍人姓名']+'（'+d['介绍人关系']+'）'):''],
   ['希望待遇','希望待遇'],['可上班日期','可上班日期'],['被辞退',d['被辞退']==='是'?'是：'+d['被辞退说明']:d['被辞退']],['劳动纠纷',d['劳动纠纷']==='是'?'是：'+d['劳动纠纷说明']:d['劳动纠纷']],
   ['签名','签名'],['面试主管','面试主管'],['分机','分机'],['第一次面谈评语','第一次面谈评语'],['一面主谈人',(d['一面主谈人']?d['一面主谈人']+' '+d['一面日期']:'')],['第二次面谈评语','第二次面谈评语'],['二面主谈人',(d['二面主谈人']?d['二面主谈人']+' '+d['二面日期']:'')]];
@@ -589,6 +626,7 @@ function saveRecord(d){
     gender:d['性别']||'',
     education:d['最高学历']||'',
     phone:d['联络电话']||'',
+    hr:d['招聘窗口HR']||'',
     data:d
   };
   recs.unshift(rec);
@@ -597,7 +635,17 @@ function saveRecord(d){
 function fmtTime(iso){
   try{var d=new Date(iso);return d.toLocaleString('zh-CN',{hour12:false})}catch(e){return iso||''}
 }
-function openRecords(){renderRecords();document.getElementById('recModal').style.display='flex'}
+var curHR='';
+function getFiltered(){
+  var all=loadRecords();
+  if(!curHR)return all;
+  return all.filter(function(r){return r.hr===curHR});
+}
+function onFilterChange(){
+  curHR=document.getElementById('recFilter').value;
+  renderRecords();
+}
+function openRecords(){curHR=document.getElementById('recFilter').value;renderRecords();document.getElementById('recModal').style.display='flex'}
 function closeRecords(){document.getElementById('recModal').style.display='none';document.getElementById('recDetail').style.display='none'}
 document.getElementById('recModal').addEventListener('click',function(e){if(e.target===this)closeRecords()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeRecords()});
@@ -607,18 +655,23 @@ function countBy(recs,field){
   var ks=Object.keys(m).sort(function(a,b){return m[b]-m[a]});
   return ks.length?ks.map(function(k){return k+' '+m[k]}).join('、'):'—';
 }
-function renderStats(recs){
+function renderStats(recs,total){
   var el=document.getElementById('recStats');
-  if(!recs.length){el.innerHTML='<div class="rec-empty">目前还没有填写记录。填完表单点「✓ 检查并提交」，就会自动留一笔在这里。</div>';return}
+  var hint=document.getElementById('filterHint');
+  hint.textContent=curHR?('正在查看「'+curHR+'」的记录'):'当前查看全部记录';
+  if(!recs.length){
+    el.innerHTML='<div class="rec-empty">'+(curHR?'该 HR 下暂无填写记录（可切换「全部 HR」查看）：':'目前还没有填写记录。')+'填完表单点「✓ 检查并提交」，就会自动留一笔在这里。</div>';
+    return;
+  }
   el.innerHTML=
-    '<div class="stat-line"><b>累计记录：</b>'+recs.length+' 笔　<b>最近填写：</b>'+fmtTime(recs[0].createdAt)+'</div>'+
+    '<div class="stat-line"><b>当前笔数：</b>'+recs.length+' 笔'+(curHR?('（全部 '+total+' 笔）'):'')+'　<b>最近填写：</b>'+fmtTime(recs[0].createdAt)+'</div>'+
     '<div class="stat-line"><b>应聘职务分布：</b>'+countBy(recs,'job')+'</div>'+
     '<div class="stat-line"><b>学历分布：</b>'+countBy(recs,'education')+'</div>'+
     '<div class="stat-line"><b>性别分布：</b>'+countBy(recs,'gender')+'</div>'+
     '<div class="stat-line"><b>填表日期分布：</b>'+countBy(recs,'fillDate')+'</div>';
 }
 function renderRecords(){
-  var recs=loadRecords();renderStats(recs);
+  var all=loadRecords(),recs=getFiltered();renderStats(recs,all.length);
   var tb=document.getElementById('recTbody');tb.innerHTML='';
   if(!recs.length){
     tb.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px">暂无记录</td></tr>';
@@ -667,10 +720,10 @@ function clearRecords(){
 
 // 导出分析总表：一笔一行、字段成列，便于 Excel 透视/统计
 function exportRecordsCSV(){
-  var recs=loadRecords();
-  if(!recs.length){toast('还没有记录可导出');return}
+  var recs=getFiltered();
+  if(!recs.length){toast(curHR?('「'+curHR+'」下还没有记录可导出'):'还没有记录可导出');return}
   var cols=[
-    ['记录ID','id'],['记录时间','createdAt'],['姓名','name'],['应聘职务','job'],['填表日期','fillDate'],
+    ['记录ID','id'],['记录时间','createdAt'],['招聘窗口HR','hr'],['姓名','name'],['应聘职务','job'],['填表日期','fillDate'],
     ['性别','gender'],['出生年月日','birth'],['年龄','age'],['最高学历','education'],['毕业年份','gradYear'],
     ['英语程度','english'],['学历性质','eduType'],['婚姻状况','marital'],['健康状况','health'],
     ['联络电话','phone'],['E-mail','email'],['通讯地址','addr'],['希望待遇','hopePay'],['可上班日期','onboard'],
@@ -729,9 +782,10 @@ function exportRecordsCSV(){
   var csv='\ufeff'+[header].concat(rows).map(function(row){return row.map(csvCell).join(',')}).join('\r\n');
   var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='应征填写记录_分析总表_'+new Date().toISOString().slice(0,10)+'.csv';
+  var tag=curHR?curHR.split('（')[0]:'';
+  a.download='应征填写记录_分析总表_'+(tag?tag+'_':'')+new Date().toISOString().slice(0,10)+'.csv';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
-  toast('✓ 已导出 '+recs.length+' 笔记录，可用 Excel 透视分析');
+  toast('✓ 已导出 '+recs.length+' 笔记录'+(curHR?('（'+curHR+'）'):'')+'，可用 Excel 透视分析');
 }
 </script>
 </body>
