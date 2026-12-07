@@ -35,7 +35,7 @@ var DATA_BASES = [
 var DATA_BASE = DATA_BASES[0];
 // 数据版本号：当 data/ 下任一文件被重新生成（内容变化）后，务必 bump 此值，
 // 以强制浏览器 / CDN 穿透旧缓存重新拉取（首请求即带 dv=，避免旧 .enc 通过 validator 误判为新鲜）。
-var DATA_VER = '20261207b';
+var DATA_VER = '20261207c';
 var WPG_KEY=null;
 async function wpgAfterUnlock(){ await wpgStartRosterLoad(); wpgLoadMonthly().then(function(){ monthlyInit(); }); wpgLoadRecruitment(); /* 解锁后空闲预加载招聘窗口 */ /* 解锁后空闲预加载考勤 iframe，避免点击后空白 */ var preAtt=function(){ var att=document.getElementById('attendanceFrame'); if(att && !att.getAttribute('src')){ att.setAttribute('src', att.getAttribute('data-src')); } }; if('requestIdleCallback' in window){ requestIdleCallback(preAtt); } else { setTimeout(preAtt,1500); } }
 function wpgBaseName(url){ return url.replace(/^https?:\/\//,'').split('/')[0]; }
@@ -2601,7 +2601,7 @@ function mergeEmployeeData() {
   </div><!-- /link-viewer-modal -->
   <!-- 考勤分析：iframe 嵌入独立页，隔离样式避免与主平台冲突；懒加载避免首发拉取大 JSON -->
   <section class="section" data-module="attendance" id="mod-attendance">
-    <iframe id="attendanceFrame" data-src="attendance.html?v=20261207b" title="考勤分析"
+    <iframe id="attendanceFrame" data-src="attendance.html?v=20261207c" title="考勤分析"
       style="width:100%;height:calc(100vh - 64px);border:none;display:block;background:#f4f6fa;"></iframe>
   </section>
     </main><!-- /app-main -->
@@ -5315,7 +5315,7 @@ function applyEduTags(e) {
 
 // ==================== 招聘效能分析 v3（2026-11-19 截图重构 · 主管月会表口径 · 6 大分析页） ====================
 var R3 = null, R3_READY = false, R3_SUB = 'progress';
-var R3_SNAP = '20261031';                 // 默认快照（与截图一致）
+var R3_SNAP = '20261130';                 // 默认快照（与截图一致）
 var R3_KEYS = ['snap', 'sub', 'bu', 'zhiXi', 'hr', 'channel', 'zeng'];
 var R3_LABEL = { snap:'月快照', sub:'区域', bu:'集团(BU)', zhiXi:'职系', hr:'筛选发起人', channel:'招聘渠道', zeng:'职缺类别' };
 var R3_SEL = {};
@@ -5332,7 +5332,7 @@ const R3_COLORS = ['#E31937','#004E8C','#c2870b','#137a45','#8b5cf6','#06b6d4','
 function r3Esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function r3N(v,def){if(v==null||v==='')return def==null?0:def;var n=Number(v);return isNaN(n)?(def==null?0:def):n;}
 function r3Pct(a,b){return b>0?(r3N(a)/r3N(b)*100).toFixed(1)+'%':'—';}
-function r3DefaultSel(){R3_SEL={};R3_KEYS.forEach(function(k){R3_SEL[k]=new Set();});R3_SNAP=(R3&&R3.meta&&R3.meta.defaultSnap)||'20261031';}
+function r3DefaultSel(){R3_SEL={};R3_KEYS.forEach(function(k){R3_SEL[k]=new Set();});R3_SNAP=(R3&&R3.meta&&R3.meta.defaultSnap)||'20261130';}
 r3DefaultSel();
 
 /* ---------- 加载（新文件名，天然穿透 CDN 旧缓存） ---------- */
@@ -5350,11 +5350,11 @@ async function wpgLoadRecruitment(){
         var t=setTimeout(function(){ctrl.abort();},b===0?20000:35000);
         (async function(){
           try{
-            var u=base+'recruit-v3.js?dv='+DATA_VER;
+            var u=base+'recruit-v3-202611.js?dv='+DATA_VER;
             var res=await fetch(u,{signal:ctrl.signal});clearTimeout(t);
             if(!res.ok)throw new Error('http'+res.status);
             var js=await res.text();
-            if(js.indexOf('有效职缺条数')<0 || !/"cnt":/.test(js)) throw new Error('STALE_DATA');
+            if(js.indexOf('有效职缺条数')<0 || !/"cnt":/.test(js) || js.indexOf('"defaultSnap":"20261130"')<0) throw new Error('STALE_DATA');
             if(done)return;
             window.RECRUIT_V3=null;
             var sc=document.createElement('script');sc.textContent=js;document.head.appendChild(sc);
@@ -5389,7 +5389,7 @@ function r3InitMeta(){
   ['r3ProgressSource','r3ExSource','r3InSource','r3RetSource','r3ChSource','r3EffSource'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=src;});
   var foot=document.getElementById('r3Foot');
   if(foot)foot.innerHTML='<b>口径说明：</b>本模块按 2026-11-19 用户确认的 Power BI 报表口径重构，完全替换旧版（原 711/84/142 累计口径与 HR 定版已移除）。'
-    +'<br>· <b>职缺进度 / 渠道贡献 / 渠道效能</b>：源＝主管月会表每月快照，KPI＝按「职缺增补」分类统计有效职缺条数（需求人数有值记1条，空白不计；对齐 Power BI 截图）。默认 20261031 快照。'
+    +'<br>· <b>职缺进度 / 渠道贡献 / 渠道效能</b>：源＝主管月会表每月快照，KPI＝按「职缺增补」分类统计有效职缺条数（需求人数有值记1条，空白不计；对齐 Power BI 截图）。默认 20261130 快照。'
     +'<br>· <b>外招过程</b>：源＝北森招聘过程分析表（双周），有效简历率＝部门通过/HR发起筛选、约面成功率＝面试数/部门通过、到面率＝到面/面试。'
     +'<br>· <b>内招过程</b>：源＝职缺报报-招聘过程表；<b>留任率</b>：源＝入离职名册，正职新进（不含派遣/约聘/顾问）、按 1/3/6 个月在职时点计算，离职回职者＝「新进_离职回任」。'
     +'<br>⚠️ 数据仅供 HR 决策参考，非终决策；截图数字为参考基准，实际以统一文件夹最新源表为准。';
