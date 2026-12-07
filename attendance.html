@@ -318,8 +318,21 @@
 
 <script>
 /* ===== 全局数据 ===== */
-var APP_VER='20261207a';          // 考勤页版本号：改动考勤页或数据后务必同步 bump，强制浏览器/iframe 刷新缓存
+var APP_VER='20261207b';          // 考勤页版本号：改动考勤页或数据后务必同步 bump，强制浏览器/iframe 刷新缓存
 var _cv=function(u){ return u + (u.indexOf('?')>=0?'&':'?') + 'v=' + APP_VER; };  // 追加版本缓存破坏
+/* 2026-12-07：github.io 国内实测 788KB ≈32s，改用三源并行竞速，jsDelivr 承载主要流量 */
+var ATT_BASES=['./','https://cdn.jsdelivr.net/gh/Yuki114918/wpgholdings-platform@main/','https://gcore.jsdelivr.net/gh/Yuki114918/wpgholdings-platform@main/'];
+function fetchJsonRace(p){
+  return new Promise(function(resolve,reject){
+    var done=false,errs=0,ctrls=[];
+    ATT_BASES.forEach(function(base){
+      var c=new AbortController(); ctrls.push(c);
+      fetch(_cv(base+p),{signal:c.signal}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+        .then(function(j){ if(!done){ done=true; ctrls.forEach(function(x){try{x.abort();}catch(e){}}); resolve(j); } })
+        .catch(function(){ errs++; if(!done && errs===ATT_BASES.length) reject(new Error('三源均失败: '+p)); });
+    });
+  });
+}
 var SUMMARY=null, DAILY=null, BUKA=null;
 var EMPMAP={}; // 工号 -> {姓名,职称,所属部门,工作地点,bu}
 // 压缩每日明细字段索引: 0工号 1考勤日期 2结果 3上班卡 4下班卡 5迟到 6早退 7缺勤 8实际出勤h
@@ -356,10 +369,7 @@ function optDept(arr){
 function ensurePerson(ym){
   if(!ym) return Promise.reject(new Error('未选择年月'));
   if(PERSON_CACHE[ym]) return Promise.resolve(PERSON_CACHE[ym]);
-  return fetch(_cv('./attendance-person-'+ym+'.json')).then(function(r){
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return r.json();
-  }).then(function(pm){
+  return fetchJsonRace('attendance-person-'+ym+'.json').then(function(pm){
     if(!Array.isArray(pm)) throw new Error('人员数据格式异常');
     PERSON_CACHE[ym]=pm;
     pm.forEach(function(e){ EMPMAP[e.工号]={姓名:e.姓名,职称:e.职称,所属岗位:e.所属岗位,员工状态:e.员工状态,
@@ -370,10 +380,7 @@ function ensurePerson(ym){
 function ensureDaily(ym){
   if(!ym) return Promise.reject(new Error('未选择年月'));
   if(DAILY_CACHE[ym]) return Promise.resolve(DAILY_CACHE[ym]);
-  return fetch(_cv('./attendance-daily-'+ym+'.json')).then(function(r){
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return r.json();
-  }).then(function(dl){
+  return fetchJsonRace('attendance-daily-'+ym+'.json').then(function(dl){
     if(!Array.isArray(dl)) throw new Error('每日明细数据格式异常');
     DAILY_CACHE[ym]=dl; return dl;
   });
@@ -424,8 +431,8 @@ document.querySelectorAll('.subtab').forEach(function(t){
 
 /* ===== 加载数据 ===== */
 Promise.all([
-  fetch(_cv('./attendance-summary.json')).then(r=>r.json()),
-  fetch(_cv('./data/attendance-buka.json')).then(r=>r.json())
+  fetchJsonRace('attendance-summary.json'),
+  fetchJsonRace('data/attendance-buka.json')
 ]).then(function(res){
   SUMMARY=res[0]; BUKA=res[1]; DAILY=null;
   document.getElementById('loading').style.display='none';
