@@ -35,7 +35,7 @@ var DATA_BASES = [
 var DATA_BASE = DATA_BASES[0];
 // 数据版本号：当 data/ 下任一文件被重新生成（内容变化）后，务必 bump 此值，
 // 以强制浏览器 / CDN 穿透旧缓存重新拉取（首请求即带 dv=，避免旧 .enc 通过 validator 误判为新鲜）。
-var DATA_VER = '20261207c';
+var DATA_VER = '20261207d';
 var WPG_KEY=null;
 async function wpgAfterUnlock(){ await wpgStartRosterLoad(); wpgLoadMonthly().then(function(){ monthlyInit(); }); wpgLoadRecruitment(); /* 解锁后空闲预加载招聘窗口 */ /* 解锁后空闲预加载考勤 iframe，避免点击后空白 */ var preAtt=function(){ var att=document.getElementById('attendanceFrame'); if(att && !att.getAttribute('src')){ att.setAttribute('src', att.getAttribute('data-src')); } }; if('requestIdleCallback' in window){ requestIdleCallback(preAtt); } else { setTimeout(preAtt,1500); } }
 function wpgBaseName(url){ return url.replace(/^https?:\/\//,'').split('/')[0]; }
@@ -2041,7 +2041,7 @@ function mergeEmployeeData() {
     <div id="dashboardGrid" class="dash-grid" style="display:none;"></div>
   </section>
 
-  <!-- ===== 月度人力月报（重建 v3 · BI 风格筛选栏 + 三屏 + 主管职转换） ===== -->
+<!-- ===== 月度人力月报（重建 v3 · BI 风格筛选栏 + 三屏 + 主管职转换） ===== -->
   <section class="section module-visible" data-module="monthly" id="mod-monthly">
     <style>
       .m-asof{font-size:13px;color:var(--text-secondary);margin-bottom:10px;line-height:1.6;padding:0 16px;}
@@ -2166,7 +2166,7 @@ function mergeEmployeeData() {
           <select class="m-bi-sel" id="mFMonthTo" onchange="monthlyApplyFilter()"></select>
         </div></div>
       </div>
-      <div class="m-bi-hint" id="mFilterHint">📌 口径说明：与「人力数据看板」对齐，共 8 类维度均可复选，每个选项显示人数与占比。月末名册快照仅含在职人员，故「在职状态=离职」为 0 人；离职人数与原因请见「人员异动」页。跨维度筛选因无交叉立方体按下方优先级取一个维度重算，同维度多选为精确加总。</div>
+      <div class="m-bi-hint" id="mFilterHint">📌 口径说明：与「人力数据看板」对齐，共 8 类维度均可复选。已升级为 <b>8 维精确交集</b>：跨维度、同维度多选均按逐人 AND 精确计算人数；每次筛选后，各筛选器的选项人数与占比会按「其余已选条件」实时联动重算，KPI、趋势、9 张结构图、区间摘要与入离明细同步联动。月末名册快照仅含在职人员，故「在职状态=离职」为 0 人；离职人数与原因请见「人员异动」页。</div>
     </div>
     <div class="m-bi-note" id="monthlyFilterNote"></div>
     <div class="m-bi-divider"></div>
@@ -2602,7 +2602,7 @@ function mergeEmployeeData() {
 
   <!-- 考勤分析：iframe 嵌入独立页，隔离样式避免与主平台冲突；懒加载避免首发拉取大 JSON -->
   <section class="section" data-module="attendance" id="mod-attendance">
-    <iframe id="attendanceFrame" data-src="attendance.html?v=20261207c" title="考勤分析"
+    <iframe id="attendanceFrame" data-src="attendance.html?v=20261207d" title="考勤分析"
       style="width:100%;height:calc(100vh - 64px);border:none;display:block;background:#f4f6fa;"></iframe>
   </section>
 
@@ -4748,6 +4748,153 @@ var MST_DIMS = [
   ['sup','主管/非主管','supFlag','mFSup'],
   ['jobFunction','Job Function','jobFunction','mFJF']
 ];
+// ===== 8 维交叉立方体（2026-12-07 重建：任意维度组合＝精确 AND 交集） =====
+var CUBE_DIMS = ['group','subRegion','region','zhiXi','status','city','sup','jobFunction',
+                 'gender','ageBand','genBand','tenureBand','zhiDeng','frontBack'];
+// 与生成器 _hr_monthly.py 的 ALPHA 完全一致：可打印 ASCII 33..126，排除 " (34) 与 \ (92)
+var CUBE_ALPHA = (function () { var s = ''; for (var c = 33; c < 127; c++) if (c !== 34 && c !== 92) s += String.fromCharCode(c); return s; })();
+var CUBE_ALPHA_IDX = null;
+var CUBE_STRIDE = 17;   // 解码后：14 维索引 + n + ageSum + tenureSum
+var CUBE_ENC = 4;       // 序列化：15 字符短键 + n + ageSum + tenureSum
+var CUBE_REV = null;
+function cubeInit() {
+  if (CUBE_REV || !window.MONTHLY_DIMS) return;
+  CUBE_REV = {};
+  CUBE_DIMS.forEach(function (k) {
+    var d = {}, arr = window.MONTHLY_DIMS[k] || [];
+    for (var i = 0; i < arr.length; i++) d[arr[i]] = i;
+    CUBE_REV[k] = d;
+  });
+}
+function cubeDecode(m) {
+  if (m._c) return m._c;
+  var src = m.cube || [], A = CUBE_ALPHA, ai = CUBE_ALPHA_IDX;
+  if (!ai) { ai = {}; for (var q = 0; q < A.length; q++) ai[A.charAt(q)] = q; CUBE_ALPHA_IDX = ai; }
+  var out = new Array(src.length / CUBE_ENC * CUBE_STRIDE), o = 0;
+  for (var i = 0; i < src.length; i += CUBE_ENC, o += CUBE_STRIDE) {
+    var s = src[i], p = 0;
+    for (var k = 0; k < 14; k++) {
+      if (k === 5) { out[o + k] = ai[s.charAt(p)] * A.length + ai[s.charAt(p + 1)]; p += 2; }
+      else { out[o + k] = ai[s.charAt(p)]; p++; }
+    }
+    out[o + 14] = src[i + 1]; out[o + 15] = src[i + 2]; out[o + 16] = src[i + 3];
+  }
+  m._c = out; return out;
+}
+// 8 维筛选条件 → 索引集合数组；exclude 跳过该维（用于「排除本维」联动计数）；null 表示条件无匹配
+function cubeFilterIdx(exclude) {
+  var out = [];
+  for (var k = 0; k < 8; k++) {
+    var key = CUBE_DIMS[k];
+    if (exclude === key) { out.push(null); continue; }
+    var vals = monthlyF(key), set = null;
+    if (vals.length) {
+      set = {}; var rev = (CUBE_REV && CUBE_REV[key]) || {}, hit = 0;
+      for (var v = 0; v < vals.length; v++) { var ix = rev[vals[v]]; if (ix != null) { set[ix] = 1; hit++; } }
+      if (!hit) return null;
+    }
+    out.push(set);
+  }
+  return out;
+}
+function cubeBump(dst, arr, idx, n) { var k = (arr && arr[idx] != null) ? arr[idx] : '未知'; dst[k] = (dst[k] || 0) + n; }
+// 核心：遍历立方体，按 8 维精确交集汇总 KPI + 9 张结构图 + 指定维分组
+function cubeStats(m, exclude, groupBy) {
+  var res = { n: 0, ageSum: 0, ageN: 0, tenSum: 0, tenN: 0, supMain: 0, supNon: 0,
+              gender: {}, frontBack: {}, zhiXi: {}, zhiDeng: {}, ageBand: {}, genBand: {}, tenureBand: {}, region: {},
+              byDim: {} };
+  if (!m) return res;
+  var fi = cubeFilterIdx(exclude);
+  if (!fi) return res;
+  var c = cubeDecode(m), D = window.MONTHLY_DIMS || {}, gpos = groupBy ? CUBE_DIMS.indexOf(groupBy) : -1;
+  for (var i = 0; i < c.length; i += CUBE_STRIDE) {
+    var ok = true;
+    for (var k = 0; k < 8; k++) { var set = fi[k]; if (set && !set[c[i + k]]) { ok = false; break; } }
+    if (!ok) continue;
+    var n = c[i + 14];
+    res.n += n; res.ageSum += c[i + 15]; res.tenSum += c[i + 16];
+    if (D.ageBand[c[i + 9]] !== '未知') res.ageN += n;
+    if (D.tenureBand[c[i + 11]] !== '未知') res.tenN += n;
+    if (D.sup[c[i + 6]] === '主管') res.supMain += n; else res.supNon += n;
+    cubeBump(res.gender, D.gender, c[i + 8], n);
+    cubeBump(res.frontBack, D.frontBack, c[i + 13], n);
+    cubeBump(res.zhiXi, D.zhiXi, c[i + 3], n);
+    cubeBump(res.zhiDeng, D.zhiDeng, c[i + 12], n);
+    cubeBump(res.ageBand, D.ageBand, c[i + 9], n);
+    cubeBump(res.genBand, D.genBand, c[i + 10], n);
+    cubeBump(res.tenureBand, D.tenureBand, c[i + 11], n);
+    cubeBump(res.region, D.region, c[i + 2], n);
+    if (gpos >= 0) { var gk = c[i + gpos]; res.byDim[gk] = (res.byDim[gk] || 0) + n; }
+  }
+  res.sup = { main: res.supMain, non: res.supNon };
+  return res;
+}
+// 异动 cross 每行 [type, cat, i0..i7]；type 0=入职 1=离职 2=其他
+function cubeCrossCount(cross, type) {
+  var fi = cubeFilterIdx(null); if (!fi || !cross) return 0;
+  var n = 0;
+  for (var e = 0; e < cross.length; e++) {
+    var x = cross[e]; if (x[0] !== type) continue;
+    var ok = true;
+    for (var k = 0; k < 8; k++) { var set = fi[k]; if (set && !set[x[2 + k]]) { ok = false; break; } }
+    if (ok) n++;
+  }
+  return n;
+}
+function cubeCrossCats(cross, type, catDict) {
+  var fi = cubeFilterIdx(null); if (!fi || !cross) return {};
+  var out = {}, cat = catDict || [];
+  for (var e = 0; e < cross.length; e++) {
+    var x = cross[e]; if (x[0] !== type) continue;
+    var ok = true;
+    for (var k = 0; k < 8; k++) { var set = fi[k]; if (set && !set[x[2 + k]]) { ok = false; break; } }
+    if (!ok) continue;
+    var name = cat[x[1]] || '其他'; out[name] = (out[name] || 0) + 1;
+  }
+  return out;
+}
+function cubeMoveStats(ymLabel, need) {
+  var mv = window.MONTHLY_MOVE || {}, bm = (mv.byMonth || {})[ymLabel], cross = bm && bm.cross;
+  if (!cross) return { hire: 0, leave: 0, reasons: {}, hireTypes: {} };
+  var cat = mv.catDict || [];
+  return { hire: cubeCrossCount(cross, 0), leave: cubeCrossCount(cross, 1),
+           reasons: (need && need.reasons) ? cubeCrossCats(cross, 1, cat) : {},
+           hireTypes: (need && need.hireTypes) ? cubeCrossCats(cross, 0, cat) : {} };
+}
+// 主管职转换 supConvCross 每行 [type, i0..i7]；type 0=新升 1=卸任
+function cubeSupConv(m) {
+  var res = { promote: 0, demote: 0, net: 0 }, cross = m && m.supConvCross;
+  if (!cross || !cross.length) return res;
+  var fi = cubeFilterIdx(null); if (!fi) return res;
+  for (var e = 0; e < cross.length; e++) {
+    var x = cross[e], ok = true;
+    for (var k = 0; k < 8; k++) { var set = fi[k]; if (set && !set[x[1 + k]]) { ok = false; break; } }
+    if (!ok) continue;
+    if (x[0] === 0) res.promote++; else res.demote++;
+  }
+  res.net = res.promote - res.demote;
+  return res;
+}
+// 筛选器联动：每次 apply 后，按「排除本维」的其余条件重算每个选项的人数与占比
+function monthlyRefreshFilterCounts() {
+  if (!window.MONTHLY_DIMS || !window.MONTHLY_METRICS) return;
+  cubeInit();
+  var lastM = MONTHLY_METRICS[MONTHLY_METRICS.length - 1] || {};
+  MST_DIMS.forEach(function (d) {
+    var st = cubeStats(lastM, d[0], d[0]);
+    var by = st.byDim || {}, base = st.n, rev = (CUBE_REV && CUBE_REV[d[0]]) || {};
+    var root = document.getElementById(d[3]); if (!root) return;
+    var xs = root.querySelectorAll('.m-ms-opt input');
+    for (var i = 0; i < xs.length; i++) {
+      var ix = rev[xs[i].value], n = (ix != null) ? (by[ix] || 0) : 0;
+      xs[i].setAttribute('data-n', n);
+      var num = xs[i].parentNode.querySelector('.m-ms-num');
+      if (num) num.textContent = n + ' 人 · ' + (base ? (n / base * 100).toFixed(1) : '0.0') + '%';
+      xs[i].parentNode.classList.toggle('m-ms-zero', !n);
+    }
+    monthlyMsSync(d[3]);
+  });
+}
 function monthlyF(k){ return MONTHLY_FILTER[k] || []; }
 function monthlyMsValues(id){ var e=document.getElementById(id); if(!e) return []; var xs=e.querySelectorAll('input[type="checkbox"]:checked'), out=[]; for(var i=0;i<xs.length;i++) out.push(xs[i].value); return out; }
 function monthlyMsText(id){
@@ -4802,28 +4949,20 @@ function monthlySelMonths() {
   return months;
 }
 // 维度筛选 → 单月在职人数（优先级：归属集团 > 工作区域 > 职系；仅单维生效，避免无交叉表的错误组合）
-function monthlyHeadcount(m) {
-  if (!m) return null;
-  var d = monthlyActiveDim(); if (!d) return m.headcount;
-  var src = m[d.countKey] || {}, t = 0;
-  d.vals.forEach(function (v) { t += (src[v] || 0); });
-  return t;
-}
+function monthlyHeadcount(m) { return m ? cubeStats(m).n : null; }
 function monthlyFilterNote() {
   var f = MONTHLY_FILTER, parts = [];
   MST_DIMS.forEach(function (d) { var v = monthlyF(d[0]); if (v.length) parts.push(d[1] + '=' + v.join('、')); });
   if (f.date) parts.push('月末快照日期=' + f.date + '（' + f.date.slice(0, 7) + ' 期）');
   if (f.range !== 'all') parts.push('时间范围=' + (f.range === 'custom' ? (f.from || '') + '~' + (f.to || '') : (f.range === 'ytd' ? '本年' : '近' + f.range + '月')));
-  // 跨维度：现有数据无交叉立方体，按优先级只取一个维度重算，明确告知避免误读
   var act = MST_DIMS.filter(function (d) { return monthlyF(d[0]).length; });
-  if (act.length > 1) parts.push('（跨维度按优先级取「' + act[0][1] + '」口径，其余维度仅作标记；同维度多选为精确加总）');
+  if (act.length > 1) parts.push('（8 维精确交集 · 各筛选器人数已按其余条件联动重算）');
   if (monthlyF('status').length) parts.push('（在职状态：月末名册仅含在职，离职 0 人）');
   return parts.length ? ('已筛选：' + parts.join(' · ')) : '';
 }
 
 async function wpgLoadMonthly() {
   async function tryLoad(name, validate) {
-    // 候选文件名：优先带版本的新路径（绕开 CDN 旧快照），失败再回退旧文件名
     var names = [name];
     var mm = name.match(/^(.*)-v(\d+)(\.js\.enc)$/);
     if (mm) { var vv = parseInt(mm[2], 10); for (var q = vv - 1; q >= 2; q--) names.push(mm[1] + '-v' + q + mm[3]); names.push(mm[1] + mm[3]); }
@@ -4834,9 +4973,8 @@ async function wpgLoadMonthly() {
             var u = DATA_BASES[b] + names[ni] + (names[ni].indexOf('?') < 0 ? '?' : '&') + 'dv=' + DATA_VER;
             if (attempt > 0) u = wpgCacheBust(u);
             var js = await wpgFetchData(u, attempt === 0 ? 35000 : 60000);
-            // 注入后校验；旧快照若通过会被 validate 拒绝并继续下一源（新文件名优先，正常不会命中）
             var sc = document.createElement('script'); sc.textContent = js; document.head.appendChild(sc);
-            if (validate && !validate()) { continue; }  // 解密成功但内容过期/旧格式 → 试下一源
+            if (validate && !validate()) { continue; }
             return true;
           } catch (e) { /* 解密/网络失败 → 试下一源 */ }
         }
@@ -4844,26 +4982,23 @@ async function wpgLoadMonthly() {
     }
     return false;
   }
-  var ok = await tryLoad('monthly-metrics-v5.js.enc', function () {
-    var m = window.MONTHLY_METRICS;
-    if (!Array.isArray(m) || m.length < 30) return false;  // 近三年 36 期（原 83 期守卫已放宽）
+  var ok = await tryLoad('monthly-metrics-v6.js.enc', function () {
+    var m = window.MONTHLY_METRICS, d = window.MONTHLY_DIMS;
+    // 语义守卫：旧版 .enc 无 MONTHLY_DIMS / cube / supConvCross，即便解密成功也判为过期，强制换源
+    if (!Array.isArray(m) || m.length < 30) return false;
+    if (!d || !d.group || !d.city || !d.ageBand || Object.keys(d).length < 14) return false;
     var last = m[m.length - 1];
-    // 语义守卫：旧版 .enc 无 8 维 dimStruct / 4 组新分布，即便解密成功也判为过期，强制穿透到新鲜源
-    var ds = last && last.dimStruct;
-    return !!(last && last.headcount != null && last.supConv && last.groups && last.subRegion && last.gStruct && last.genBand &&
-      last.subRegionStruct && last.regionStruct && last.zhiXiStruct &&
-      last.status && last.city && last.supFlag && last.jobFunction &&
-      ds && ds.status && ds.city && ds.sup && ds.jobFunction && Object.keys(ds).length >= 8);
+    return !!(last && last.headcount != null && last.cube && last.cube.length &&
+      last.supConvCross && last.supConv && last.groups && last.supConv);
   });
   if (!ok) return false;
-  await tryLoad('monthly-move-v4.js.enc', function () {
+  await tryLoad('monthly-move-v5.js.enc', function () {
     var mv = window.MONTHLY_MOVE;
-    // 语义守卫：旧快照近期明细无 gen 字段、异动无 8 维拆分，判为过期强制穿透到新鲜源
-    var ev = (mv && mv.recentEvents) || [];
-    var hasGen = ev.length > 0 && ev.some(function (e) { return !!e.gen; });
     var bm = (mv && mv.byMonth) || {}, ks = Object.keys(bm);
-    var has8 = ks.some(function (k) { return !!((bm[k] || {}).hireByJF) && !!((bm[k] || {}).leaveByCity); });
-    return !!(mv && ks.length >= 30 && hasGen && has8);  // 近三年 36 期
+    var hasCross = ks.some(function (k) { return Array.isArray(bm[k].cross) && bm[k].cross.length > 0; });
+    var ev = (mv && mv.recentEvents) || [];
+    var hasD = ev.length > 0 && ev.some(function (e) { return e.d && e.d.length === 8; });
+    return !!(mv && ks.length >= 30 && hasCross && hasD && mv.catDict && mv.catDict.length);
   });
   return true;
 }
@@ -4886,13 +5021,16 @@ function monthlyPopulateFilters() {
       '</div></div>';
     e.innerHTML = h; monthlyMsSync(id);
   }
-  // 通用收集：8 个维度从近三年 36 期汇总枚举；选项人数 / 占比取最新月定版
+  // 选项枚举 = 全局 14 维字典（与立方体同源）∪ 近三年各月边际（保留「离职 0 人」等占位项）
   var seen = {};
-  MST_DIMS.forEach(function (d) { seen[d[0]] = {}; });
-  MONTHLY_METRICS.forEach(function (m) { MST_DIMS.forEach(function (d) { Object.keys(m[d[2]] || {}).forEach(function (k) { seen[d[0]][k] = 1; }); }); });
+  MST_DIMS.forEach(function (d) {
+    var arr = (window.MONTHLY_DIMS && window.MONTHLY_DIMS[d[0]]) || [];
+    seen[d[0]] = arr.slice();
+    MONTHLY_METRICS.forEach(function (m) { Object.keys(m[d[2]] || {}).forEach(function (k) { if (seen[d[0]].indexOf(k) < 0) seen[d[0]].push(k); }); });
+  });
   fillMulti('mFGroup', groups, lastM.groups || {}, false);
   MST_DIMS.slice(1).forEach(function (d) {
-    fillMulti(d[3], Object.keys(seen[d[0]]).sort(), lastM[d[2]] || {}, d[0] === 'status');
+    fillMulti(d[3], seen[d[0]].slice().sort(), lastM[d[2]] || {}, d[0] === 'status');
   });
   var months = (window.MONTHLY_METRICS || []).map(function (m) { return m.month; }).sort();
   fill('mFMonthFrom', months); fill('mFMonthTo', months);
@@ -4924,6 +5062,7 @@ function monthlyApplyFilter() {
   var note = document.getElementById('monthlyFilterNote');
   if (note) note.textContent = monthlyFilterNote();
   monthlyFilterUi();
+  monthlyRefreshFilterCounts();
   monthlyRender();
 }
 function monthlyFilterUi() {
@@ -4942,6 +5081,7 @@ function monthlyClearFilter() {
 }
 function monthlyInit() {
   if (!window.MONTHLY_METRICS) { monthlyShowError('月度汇总数据未加载'); return; }
+  cubeInit();
   MONTHLY_MONTHS = (window.MONTHLY_METRICS || []).map(function (m) { return m.month; }).sort();
   MONTHLY_FILTER = { group: [], subRegion: [], region: [], zhiXi: [], status: [], city: [], sup: [], jobFunction: [], date: '', range: 'all', from: '', to: '' };
   MONTHLY_SEL = monthlySelMonths();
@@ -4951,10 +5091,11 @@ function monthlyInit() {
   var asof = document.getElementById('monthlyAsOf');
   if (asof) asof.innerHTML = '📅 数据来源：数据源 · 人力资源「在职名册」月末快照（各月归档）。口径＝月末在职人数；集团按品佳 / 友尚 / 诠鼎合并为「诠鼎集团」。人员异动来自「WPG TW&CN 人员异动清册」。';
   var foot = document.getElementById('monthlyFoot');
-  if (foot) foot.innerHTML = 'ℹ️ 主管职转换 = 跨月按工号比对「主管标记」：新升（非主管→主管）、卸任（主管→非主管）、净＝新升 − 卸任。维度筛选共 8 类（归属集团 / 工作子区域 / 工作区域 / 职系 / 在职状态 / 工作城市 / 主管非主管 / Job Function），按优先级取一个维度重算：① 趋势线、在职人数、入职/离职趋势与平均年资 / 平均年龄 / 主管占比 KPI 均随筛选维度联动；② 9 张人力结构图（性别 / 年龄 / 出生代际 / 年资 / 职系 / 职等 / 区域 / 前后端 / 主管占比）按所选维度重算，出生代际按出生年份归段（50后=1950–1959，以此类推）并标注占比；③ 同维度多选为精确加总，跨维度因无交叉立方体仅取优先级最高维度，其余作标记。月末名册快照仅含在职人员，故「在职状态=离职」为 0 人；离职人数与原因请见「人员异动」页。';
+  if (foot) foot.innerHTML = 'ℹ️ 主管职转换 = 跨月按工号比对「主管标记」：新升（非主管→主管）、卸任（主管→非主管）、净＝新升 − 卸任。维度筛选共 8 类（归属集团 / 工作子区域 / 工作区域 / 职系 / 在职状态 / 工作城市 / 主管非主管 / Job Function），全部按 <b>8 维精确交集</b>重算：① 任一条件组合（跨维度、同维度多选）均为逐人 AND 精确人数，不再只取单一维度；② 每次筛选后，8 个筛选器的每个选项人数与占比都会按「其余已选条件」实时联动重算；③ 趋势线、在职人数、入离职趋势、平均年资 / 平均年龄 / 主管占比、9 张人力结构图、区间摘要与入离明细全部随筛选人群联动，出生代际按出生年份归段（50后=1950–1959，以此类推）；④ 主管职转换、离职原因与雇用分布亦按 8 维精确拆分。月末名册快照仅含在职人员，故「在职状态=离职」为 0 人；离职人数与原因请见「人员异动」页。';
   monthlyPopulateFilters();
   if (!window.__mMsDocBound) { document.addEventListener('click', function (ev) { if (!ev.target || !ev.target.closest || !ev.target.closest('.m-ms')) { var ps = document.querySelectorAll('.m-ms-panel'); for (var i = 0; i < ps.length; i++) ps[i].style.display = 'none'; } }); window.__mMsDocBound = true; }
   var note = document.getElementById('monthlyFilterNote'); if (note) note.textContent = monthlyFilterNote();
+  monthlyRefreshFilterCounts();
   monthlyRender();
 }
 function monthlySwitchTab(t) {
@@ -4966,36 +5107,32 @@ function monthlySwitchTab(t) {
 }
 function monthlyRender() { var sel = MONTHLY_SEL.slice().sort(); monthlyRenderKpis(sel); monthlyRenderSummary(sel); monthlyRenderTrend(sel); monthlyRenderStruct(sel); monthlyRenderMove(sel); }
 function monthlyActiveDim() {
-  // 优先级：归属集团 > 工作子区域 > 工作区域 > 职系 > 在职状态 > 工作城市 > 主管/非主管 > Job Function（数据层无交叉立方体，跨维度不做笛卡尔组合）
-  for (var i = 0; i < MST_DIMS.length; i++) { var d = MST_DIMS[i], v = monthlyF(d[0]); if (v.length) return { k: d[0], label: d[1], countKey: d[2], vals: v, v: v.join('、') }; }
-  return null;
+  // 新立方体：返回所有活跃筛选维的描述（不再按优先级只取一个维度）
+  var parts = [];
+  MST_DIMS.forEach(function (d) { var v = monthlyF(d[0]); if (v.length) parts.push(d[1] + '=' + v.join('、')); });
+  return parts.length ? { k: 'all', label: '8 维精确交集', vals: [], v: parts.join(' · '), all: true } : null;
 }
-function monthlyHireFor(bm, dim) {
-  if (!dim || !bm) return (bm && bm.hire) || 0;
-  var key = { group: 'hireByGroup', subRegion: 'hireBySub', region: 'hireByRegion', zhiXi: 'hireByZhiXi',
-              status: 'hireByStatus', city: 'hireByCity', sup: 'hireBySup', jobFunction: 'hireByJF' }[dim.k];
-  var src = bm[key] || {}, t = 0; dim.vals.forEach(function (v) { t += (src[v] || 0); }); return t;
-}
-function monthlyLeaveFor(bm, dim) {
-  if (!dim || !bm) return (bm && bm.leave) || 0;
-  var key = { group: 'leaveByGroup', subRegion: 'leaveBySub', region: 'leaveByRegion', zhiXi: 'leaveByZhiXi',
-              status: 'leaveByStatus', city: 'leaveByCity', sup: 'leaveBySup', jobFunction: 'leaveByJF' }[dim.k];
-  var src = bm[key] || {}, t = 0; dim.vals.forEach(function (v) { t += (src[v] || 0); }); return t;
-}
+function monthlyHireFor(bm, dim) { return bm && bm.cross ? cubeCrossCount(bm.cross, 0) : ((bm && bm.hire) || 0); }
+function monthlyLeaveFor(bm, dim) { return bm && bm.cross ? cubeCrossCount(bm.cross, 1) : ((bm && bm.leave) || 0); }
 function monthlyRenderSummary(sel) {
-  var metrics = sel.map(monthlyMetric).filter(Boolean), move = window.MONTHLY_MOVE || {}, byMonth = move.byMonth || {};
+  var metrics = sel.map(monthlyMetric).filter(Boolean);
   var sorted = sel.slice().sort(), first = sorted[0], last = sorted[sorted.length - 1];
   var fM = monthlyMetric(first), lM = monthlyMetric(last);
   var dim = monthlyActiveDim();
-  var totHire = 0, totLeave = 0, totPromote = 0, totDemote = 0, totNet = 0;
-  metrics.forEach(function (x) { var bm = byMonth[x.month] || {}; totHire += monthlyHireFor(bm, dim); totLeave += monthlyLeaveFor(bm, dim); var sc = x.supConv || {}; totPromote += sc.promote || 0; totDemote += sc.demote || 0; totNet += sc.net || 0; });
+  var totHire = 0, totLeave = 0, totPromote = 0, totDemote = 0, totNet = 0, reas = {};
+  metrics.forEach(function (x) {
+    var ms = cubeMoveStats(x.month, { reasons: true });
+    totHire += ms.hire; totLeave += ms.leave;
+    Object.keys(ms.reasons).forEach(function (k) { reas[k] = (reas[k] || 0) + ms.reasons[k]; });
+    var s = cubeSupConv(x);
+    totPromote += s.promote; totDemote += s.demote; totNet += s.net;
+  });
   var hcF = fM ? monthlyHeadcount(fM) : 0, hcL = lM ? monthlyHeadcount(lM) : 0;
-  var dimNote = dim ? ('（按 ' + dim.v + ' 口径）') : '（全集团口径）';
+  var dimNote = dim ? ('（按 ' + dim.v + ' 精确交集）') : '（全集团口径）';
   var modEl = document.getElementById('mModSummary');
   if (modEl) modEl.innerHTML = '📌 <b>所选区间</b> ' + first + ' ~ ' + last + '（' + sel.length + ' 期）' + dimNote + '：在职由 <b>' + monthlyFmt(hcF, 0) + '</b> 变动至 <b>' + monthlyFmt(hcL, 0) + '</b>（净 ' + (hcL - hcF >= 0 ? '+' : '') + (hcL - hcF) + '）；期间累计入职 <b>' + totHire + '</b> 人、离职 <b>' + totLeave + '</b> 人；主管新升 ' + totPromote + '、卸任 ' + totDemote + '、净 ' + (totNet >= 0 ? '+' : '') + totNet + '。';
   var mvEl = document.getElementById('mMoveSummary');
   if (mvEl) {
-    var reas = {}; metrics.forEach(function (x) { (x.leaveReasonsTop || []).forEach(function (p) { reas[p[0]] = (reas[p[0]] || 0) + p[1]; }); });
     var rk = Object.keys(reas).map(function (k) { return { k: k, v: reas[k] }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 3);
     var reasTxt = rk.length ? rk.map(function (r) { return r.k + '（' + r.v + '）'; }).join('、') : '—';
     mvEl.innerHTML = '<div class="m-sum-row"><span>📌 <b>区间摘要</b>（' + first + ' ~ ' + last + '，' + sel.length + ' 期）' + dimNote + '</span></div>' +
@@ -5073,16 +5210,10 @@ function mKpiCard(label, val, color) { return '<div class="m-kpi"><div class="m-
 
 // ---------- 渲染 ----------
 function monthlyActiveStruct(m) {
-  if (!m) return null;
-  var d = monthlyActiveDim(); if (!d) return null;
-  var ds = m.dimStruct && m.dimStruct[d.k], acc = null;
-  if (ds) d.vals.forEach(function (v) { var st = ds[v]; if (st) acc = acc ? monthlyAddStruct(acc, st) : monthlyCloneStruct(st); });
-  // 兼容旧加密源（无 dimStruct）：回退到 gStruct / 各维 Struct（字段较少，仅人数与均值）
-  if (!acc) {
-    var legacy = (d.k === 'group') ? (m.gStruct || {}) : (d.k === 'subRegion' ? (m.subRegionStruct || {}) : (d.k === 'region' ? (m.regionStruct || {}) : (d.k === 'zhiXi' ? (m.zhiXiStruct || {}) : {})));
-    d.vals.forEach(function (v) { var st = legacy[v]; if (st) acc = acc ? monthlyAddStruct(acc, st) : monthlyCloneStruct(st); });
-  }
-  return acc ? { s: acc, dim: d.label + '=' + d.v } : null;
+  // 统一返回基于立方体的精确交集结构（含 9 张结构图分布与 KPI 均值）
+  var s = cubeStats(m);
+  var dim = monthlyActiveDim();
+  return { s: s, dim: dim ? dim.v : '全集团' };
 }
 function monthlyRenderKpis(sel) {
   var latest = sel.slice().sort().pop(), cur = monthlyMetric(latest), el = document.getElementById('mKpis');
@@ -5091,27 +5222,16 @@ function monthlyRenderKpis(sel) {
   function delta(c, p) { if (p == null || !p) return '<span class="flat">—</span>'; var pct = (c - p) / p * 100, cls = pct >= 0 ? 'up' : 'down', arr = pct >= 0 ? '▲' : '▼'; return '<span class="' + cls + '">' + arr + Math.abs(pct).toFixed(1) + '%</span>'; }
   var hc = monthlyHeadcount(cur), hcPrev = prevM ? monthlyHeadcount(prevM) : null, hcYoy = yoyM ? monthlyHeadcount(yoyM) : null;
   var filtered = MST_DIMS.some(function (d) { return monthlyF(d[0]).length > 0; });
-  // 平均年资 / 平均年龄 / 主管占比 按活跃筛选维度重算（与在职人数同一维度口径）
-  var st = monthlyActiveStruct(cur), tag = filtered ? ' · 筛选' : '';
-  var avgTen, avgAge, supMain, supTot, subNote;
-  if (st) {
-    var s = st.s;
-    avgTen = s.tenureN ? (s.tenureSum / s.tenureN) : null;
-    avgAge = s.ageN ? (s.ageSum / s.ageN) : null;
-    supMain = (s.supMain != null) ? s.supMain : ((s.sup && s.sup.main) || 0);
-    var supNon = (s.supNon != null) ? s.supNon : ((s.sup && s.sup.non) || 0);
-    supTot = supMain + supNon;
-    subNote = st.dim;
-  } else {
-    avgTen = cur.avgTenure; avgAge = cur.avgAge;
-    var sup = cur.sup || { main: 0, non: 0 }; supMain = sup.main; supTot = cur.headcount;
-    subNote = '全集团';
-  }
+  var st = cubeStats(cur), tag = filtered ? ' · 筛选' : '';
+  var avgTen = st.tenN ? (st.tenSum / st.tenN) : null;
+  var avgAge = st.ageN ? (st.ageSum / st.ageN) : null;
+  var supMain = st.supMain, supTot = st.n;
+  var dim = monthlyActiveDim(), subNote = dim ? dim.v : '全集团';
   var supPct = supTot ? Math.round(supMain / supTot * 100) : 0;
   var cards = [];
   cards.push('<div class="m-kpi"><div class="m-kpi-label">在职人数（' + latest + tag + '）</div><div class="m-kpi-val">' + monthlyFmt(hc, 0) + '</div><div class="m-kpi-sub">环比 ' + delta(hc, hcPrev) + ' · 同比 ' + delta(hc, hcYoy) + '</div></div>');
-  cards.push('<div class="m-kpi"><div class="m-kpi-label">平均年资' + tag + '</div><div class="m-kpi-val">' + monthlyFmt(avgTen, 1) + '</div><div class="m-kpi-sub">年（' + latest + (st ? ' · ' + subNote : '') + '）</div></div>');
-  cards.push('<div class="m-kpi"><div class="m-kpi-label">平均年龄' + tag + '</div><div class="m-kpi-val">' + monthlyFmt(avgAge, 1) + '</div><div class="m-kpi-sub">岁（' + latest + (st ? ' · ' + subNote : '') + '）</div></div>');
+  cards.push('<div class="m-kpi"><div class="m-kpi-label">平均年资' + tag + '</div><div class="m-kpi-val">' + monthlyFmt(avgTen, 1) + '</div><div class="m-kpi-sub">年（' + latest + ' · ' + subNote + '）</div></div>');
+  cards.push('<div class="m-kpi"><div class="m-kpi-label">平均年龄' + tag + '</div><div class="m-kpi-val">' + monthlyFmt(avgAge, 1) + '</div><div class="m-kpi-sub">岁（' + latest + ' · ' + subNote + '）</div></div>');
   cards.push('<div class="m-kpi"><div class="m-kpi-label">主管占比' + tag + '</div><div class="m-kpi-val">' + supPct + '%</div><div class="m-kpi-sub">主管 ' + supMain + ' 人（' + subNote + '）</div></div>');
   el.innerHTML = cards.join('');
 }
@@ -5121,7 +5241,14 @@ function monthlyRenderTrend(sel) {
   var gsel = monthlyF('group');
   var order = MONTHLY_GROUP_ORDER.filter(function (g) { return metrics.some(function (m) { return (m.groups[g] || 0) > 0; }); });
   if (gsel.length) order = gsel.filter(function (g) { return order.indexOf(g) >= 0; });
-  var gs = order.map(function (g) { return { name: g, color: monthlyGroupColor(g), values: metrics.map(function (m) { return m.groups[g] || 0; }) }; });
+  // 集团堆叠按「排除集团维」的其余 7 维条件精确重算，每月只遍历一次立方体
+  var series = {}; order.forEach(function (g) { series[g] = []; });
+  var rev = (CUBE_REV && CUBE_REV.group) || {};
+  metrics.forEach(function (m) {
+    var st = cubeStats(m, 'group', 'group'), by = st.byDim || {};
+    order.forEach(function (g) { var ix = rev[g]; series[g].push(ix != null ? (by[ix] || 0) : 0); });
+  });
+  var gs = order.map(function (g) { return { name: g, color: monthlyGroupColor(g), values: series[g] }; });
   document.getElementById('mTrendLegend').innerHTML = mLegendHtml(gs);
   document.getElementById('mTrendGroups').innerHTML = mStacked({ labels: metrics.map(function (m) { return m.month; }), series: gs, height: 300 });
 }
@@ -5129,8 +5256,7 @@ function monthlyRenderStruct(sel) {
   var latest = sel.slice().sort().pop(), m = monthlyMetric(latest);
   var ids = ['mStructSup', 'mStructGender', 'mStructFB', 'mStructZhiXi', 'mStructZhiDeng', 'mStructAge', 'mStructGen', 'mStructTenure', 'mStructRegion'];
   if (!m) { ids.forEach(function (id) { var e = document.getElementById(id); if (e) e.innerHTML = '<div style="padding:16px;color:#94a3b8;">请选择月份</div>'; }); return; }
-  var st0 = monthlyActiveStruct(m);
-  var src = st0 ? st0.s : m;
+  var src = cubeStats(m);
   var sup = src.sup || { main: 0, non: 0 };
   document.getElementById('mStructSup').innerHTML = mPie({ data: [{ label: '主管', value: sup.main, color: '#E31937' }, { label: '非主管', value: sup.non, color: '#cbd5e1' }], centerLabel: '在职' });
   var gd = src.gender || {}; document.getElementById('mStructGender').innerHTML = mPie({ data: Object.keys(gd).map(function (k, i) { return { label: k, value: gd[k], color: ['#004E8C', '#ec4899', '#94a3b8'][i % 3] }; }), centerLabel: '在职' });
@@ -5142,44 +5268,53 @@ function monthlyRenderStruct(sel) {
   document.getElementById('mStructZhiDeng').innerHTML = mHBar({ data: zd, height: zd.length * 24 + 20 });
   var AGO = ['20-24', '25-29', '30-34', '35-39', '40-44', '45-49', '50-54', '55-59', '60+'];
   document.getElementById('mStructAge').innerHTML = mHBar({ data: AGO.map(function (k) { return { label: k, value: (src.ageBand || {})[k] || 0 }; }), height: 260 });
-  // 出生代际：随当前筛选联动（集团取 gStruct[集团].genBand），仅显示有人数的代际，标签带占比
   var GENO = ['40后及以前', '50后', '60后', '70后', '80后', '90后', '00后', '10后及以后'];
-  var gb = src.genBand || {}, gbTotal = GENO.reduce(function (a, k) { return a + (gb[k] || 0); }, 0);
-  var gd2 = GENO.filter(function (k) { return (gb[k] || 0) > 0; }).map(function (k) {
-    return { label: k, value: gb[k] || 0 };
-  });
+  var gb = src.genBand || {};
+  var gd2 = GENO.filter(function (k) { return (gb[k] || 0) > 0; }).map(function (k) { return { label: k, value: gb[k] || 0 }; });
   document.getElementById('mStructGen').innerHTML = gd2.length
     ? mHBar({ data: gd2, height: gd2.length * 30 + 20 })
-    : '<div style="padding:20px;text-align:center;color:#94a3b8;">该月无代际数据（旧版加密源）</div>';
+    : '<div style="padding:20px;text-align:center;color:#94a3b8;">该筛选条件下无代际数据</div>';
   var TEO = ['<1', '1-2', '3-5', '6-10', '11-15', '16-20', '21+'];
   document.getElementById('mStructTenure').innerHTML = mHBar({ data: TEO.map(function (k) { return { label: k, value: (src.tenureBand || {})[k] || 0 }; }), height: 220 });
   var rg = Object.keys(src.region || {}).map(function (k) { return { label: k, value: src.region[k] }; }).sort(function (a, b) { return b.value - a.value; });
   document.getElementById('mStructRegion').innerHTML = mHBar({ data: rg, height: rg.length * 26 + 20 });
 }
 function monthlyRenderMove(sel) {
-  var metrics = sel.map(monthlyMetric).filter(Boolean), move = window.MONTHLY_MOVE || {}, byMonth = move.byMonth || {};
+  var metrics = sel.map(monthlyMetric).filter(Boolean), move = window.MONTHLY_MOVE || {};
   var latest = sel.slice().sort().pop(), m = monthlyMetric(latest), sc = document.getElementById('mMoveSupCards');
-  if (m && m.supConv) sc.innerHTML = mKpiCard('新升（非→主）', m.supConv.promote, '#1a9c5b') + mKpiCard('卸任（主→非）', m.supConv.demote, '#E31937') + mKpiCard('净转换', m.supConv.net, m.supConv.net >= 0 ? '#004E8C' : '#E31937');
+  var scv = cubeSupConv(m);
+  if (m && m.supConv) sc.innerHTML = mKpiCard('新升（非→主）', scv.promote, '#1a9c5b') + mKpiCard('卸任（主→非）', scv.demote, '#E31937') + mKpiCard('净转换', scv.net, scv.net >= 0 ? '#004E8C' : '#E31937');
   else sc.innerHTML = '';
-  var mvDim = monthlyActiveDim();
-  document.getElementById('mMoveTrend').innerHTML = mLine({ labels: metrics.map(function (x) { return x.month; }), series: [{ name: '入职', color: '#1a9c5b', values: metrics.map(function (x) { return monthlyHireFor(byMonth[x.month] || {}, mvDim); }) }, { name: '离职', color: '#E31937', values: metrics.map(function (x) { return monthlyLeaveFor(byMonth[x.month] || {}, mvDim); }) }], height: 280 });
-  document.getElementById('mMoveSup').innerHTML = mLine({ labels: metrics.map(function (x) { return x.month; }), series: [{ name: '新升', color: '#1a9c5b', values: metrics.map(function (x) { return (x.supConv || {}).promote || 0; }) }, { name: '卸任', color: '#E31937', values: metrics.map(function (x) { return (x.supConv || {}).demote || 0; }) }, { name: '净', color: '#004E8C', dashed: true, values: metrics.map(function (x) { return (x.supConv || {}).net || 0; }) }], height: 280 });
-  var reas = {}; metrics.forEach(function (x) { (x.leaveReasonsTop || []).forEach(function (p) { reas[p[0]] = (reas[p[0]] || 0) + p[1]; }); });
-  var rk = Object.keys(reas).map(function (k) { return { label: k, value: reas[k] }; }).sort(function (a, b) { return b.value - a.value; }).slice(0, 10);
+  var hireVals = [], leaveVals = [], prVals = [], dmVals = [], netVals = [], reasons = {}, hireTypes = {};
+  metrics.forEach(function (x) {
+    var ms = cubeMoveStats(x.month, { reasons: true, hireTypes: true });
+    hireVals.push(ms.hire); leaveVals.push(ms.leave);
+    Object.keys(ms.reasons).forEach(function (k) { reasons[k] = (reasons[k] || 0) + ms.reasons[k]; });
+    Object.keys(ms.hireTypes).forEach(function (k) { hireTypes[k] = (hireTypes[k] || 0) + ms.hireTypes[k]; });
+    var s = cubeSupConv(x); prVals.push(s.promote); dmVals.push(s.demote); netVals.push(s.net);
+  });
+  document.getElementById('mMoveTrend').innerHTML = mLine({ labels: metrics.map(function (x) { return x.month; }), series: [{ name: '入职', color: '#1a9c5b', values: hireVals }, { name: '离职', color: '#E31937', values: leaveVals }], height: 280 });
+  document.getElementById('mMoveSup').innerHTML = mLine({ labels: metrics.map(function (x) { return x.month; }), series: [{ name: '新升', color: '#1a9c5b', values: prVals }, { name: '卸任', color: '#E31937', values: dmVals }, { name: '净', color: '#004E8C', dashed: true, values: netVals }], height: 280 });
+  var rk = Object.keys(reasons).map(function (k) { return { label: k, value: reasons[k] }; }).sort(function (a, b) { return b.value - a.value; }).slice(0, 10);
   document.getElementById('mMoveReasons').innerHTML = mHBar({ data: rk, height: rk.length * 24 + 20 });
-  var ht = {}; metrics.forEach(function (x) { var h = x.hireTypes || {}; Object.keys(h).forEach(function (k) { ht[k] = (ht[k] || 0) + h[k]; }); });
-  var hk = Object.keys(ht).map(function (k) { return { label: k, value: ht[k] }; }).sort(function (a, b) { return b.value - a.value; }).slice(0, 10);
+  var hk = Object.keys(hireTypes).map(function (k) { return { label: k, value: hireTypes[k] }; }).sort(function (a, b) { return b.value - a.value; }).slice(0, 10);
   document.getElementById('mMoveHire').innerHTML = mHBar({ data: hk, height: hk.length * 24 + 20 });
   var selFlat = sel.map(function (s) { return s.replace('-', ''); });
-  var evs = (move.recentEvents || []).filter(function (e) { return selFlat.indexOf(e.ym) >= 0; }).slice().sort(function (a, b) { return a.ym < b.ym ? 1 : (a.ym > b.ym ? -1 : 0); });
+  var fi = cubeFilterIdx(null);
+  var evsAll = (move.recentEvents || []).filter(function (e) { return selFlat.indexOf(e.ym) >= 0; });
+  var evs = fi ? evsAll.filter(function (e) {
+    if (!e.d || e.d.length !== 8) return true;
+    for (var k = 0; k < 8; k++) { var set = fi[k]; if (set && !set[e.d[k]]) return false; }
+    return true;
+  }) : [];
+  evs.sort(function (a, b) { return a.ym < b.ym ? 1 : (a.ym > b.ym ? -1 : 0); });
   window.__mTableCount = evs.length;
   window.__mEvents = evs;
   var t = document.getElementById('mMoveTable');
   var btn = document.getElementById('mToggleTable');
   if (btn) btn.textContent = '📋 展开入离明细（' + evs.length + ' 笔）';
-  if (!evs.length) t.innerHTML = '<div style="padding:14px;color:#94a3b8;">所选区间暂无近 24 月 入离 / 其他 明细。</div>';
+  if (!evs.length) t.innerHTML = '<div style="padding:14px;color:#94a3b8;">所选条件下暂无近 24 月 入离 / 其他 明细。</div>';
   else monthlyRenderMoveTable();
-  // 同步月份下拉（与上方时间范围一致；保留已选月份若仍在区间内）
   var mmSel = document.getElementById('mMoveMonth');
   if (mmSel) {
     var mmOpts = '<option value="all">全部(区间)</option>' + selFlat.map(function (ym) { return '<option value="' + ym + '">' + ym.slice(0, 4) + '-' + ym.slice(4) + '</option>'; }).join('');
