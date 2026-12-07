@@ -57,17 +57,17 @@ sleep 3
 for url in \
   "https://wpgholdings-todo.surge.sh/" \
   "https://wpgholdings-todo.surge.sh/report.html" \
-  "https://wpgholdings-todo.surge.sh/report-comparison-v22.html.enc" \
-  "https://wpgholdings-todo.surge.sh/report-content-v16.html.enc" \
-  "https://wpgholdings-todo.surge.sh/report-hr-trends-v7.html.enc" \
+  "https://wpgholdings-todo.surge.sh/report-comparison-v23.html.enc" \
+  "https://wpgholdings-todo.surge.sh/report-content-v17.html.enc" \
+  "https://wpgholdings-todo.surge.sh/report-hr-trends-v8.html.enc" \
   "https://wpgholdings-todo.surge.sh/chart.umd.min.js" \
   "https://wpgholdings-todo.surge.sh/attendance.html" \
   "https://wpgholdings-todo.surge.sh/attendance-summary.json" \
   "https://wpgholdings-todo.surge.sh/attendance-daily.json" \
   "https://wpgholdings-todo.surge.sh/data/attendance-buka.json" \
   "https://hr-insight-report.surge.sh/" \
-  "https://hr-insight-report.surge.sh/report-content-v16.html.enc" \
-  "https://hr-insight-report.surge.sh/report-comparison-v22.html.enc" \
+  "https://hr-insight-report.surge.sh/report-content-v17.html.enc" \
+  "https://hr-insight-report.surge.sh/report-comparison-v23.html.enc" \
   "https://hr-insight-report.surge.sh/chart.umd.min.js" \
   "https://yuki114918.github.io/wpgholdings-platform/report.html" ; do
   code=$(curl -s -o /dev/null -w "%{http_code}" "$url")
