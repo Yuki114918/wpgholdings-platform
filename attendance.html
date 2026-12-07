@@ -318,7 +318,7 @@
 
 <script>
 /* ===== 全局数据 ===== */
-var APP_VER='20261126a';          // 考勤页版本号：改动考勤页或数据后务必同步 bump，强制浏览器/iframe 刷新缓存
+var APP_VER='20261207a';          // 考勤页版本号：改动考勤页或数据后务必同步 bump，强制浏览器/iframe 刷新缓存
 var _cv=function(u){ return u + (u.indexOf('?')>=0?'&':'?') + 'v=' + APP_VER; };  // 追加版本缓存破坏
 var SUMMARY=null, DAILY=null, BUKA=null;
 var EMPMAP={}; // 工号 -> {姓名,职称,所属部门,工作地点,bu}
@@ -439,8 +439,10 @@ function initAll(){
   EMPMAP={};
   if(SUMMARY.meta && SUMMARY.meta.结算日) document.getElementById('settleDate').textContent='数据结算日：'+SUMMARY.meta.结算日;
   buildGlossary();
-  var MONTHS = SUMMARY.meta.趋势月份;
+  var MONTHS = (SUMMARY.meta.趋势月份||[]).slice(-36);  // 近三年窗口（用户 2026-12-07）
   var latest = MONTHS[MONTHS.length-1];
+  var _sd=document.getElementById('settleDate');
+  if(_sd && MONTHS.length){ _sd.textContent='数据结算日：'+(SUMMARY.meta.结算日||'')+' · 近三年 '+MONTHS[0].slice(0,4)+'/'+MONTHS[0].slice(4)+'–'+latest.slice(0,4)+'/'+latest.slice(4)+'（'+MONTHS.length+' 个月）'; }
   var years = [...new Set(MONTHS.map(function(m){return m.slice(0,4);}))].sort();
   // 年月下拉（必选，默认最新月）
   fillSelect('f_year', years.map(function(y){return {v:y,t:y};}), false);

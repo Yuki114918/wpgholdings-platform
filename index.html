@@ -35,7 +35,7 @@ var DATA_BASES = [
 var DATA_BASE = DATA_BASES[0];
 // 数据版本号：当 data/ 下任一文件被重新生成（内容变化）后，务必 bump 此值，
 // 以强制浏览器 / CDN 穿透旧缓存重新拉取（首请求即带 dv=，避免旧 .enc 通过 validator 误判为新鲜）。
-var DATA_VER = '20261207a';
+var DATA_VER = '20261207b';
 var WPG_KEY=null;
 async function wpgAfterUnlock(){ await wpgStartRosterLoad(); wpgLoadMonthly().then(function(){ monthlyInit(); }); wpgLoadRecruitment(); /* 解锁后空闲预加载招聘窗口 */ /* 解锁后空闲预加载考勤 iframe，避免点击后空白 */ var preAtt=function(){ var att=document.getElementById('attendanceFrame'); if(att && !att.getAttribute('src')){ att.setAttribute('src', att.getAttribute('data-src')); } }; if('requestIdleCallback' in window){ requestIdleCallback(preAtt); } else { setTimeout(preAtt,1500); } }
 function wpgBaseName(url){ return url.replace(/^https?:\/\//,'').split('/')[0]; }
@@ -1362,6 +1362,28 @@ function mergeEmployeeData() {
     .dash-filter-select { min-width:unset; width:100%; box-sizing:border-box; }
   }
 </style>
+
+<style id="wpgNavArrowStyle">
+/* EXEC NAV CSS START */
+/* 折叠箭头统一可点击化（2026-12-07 用户反馈「这些箭头都不能点」） */
+.collapse-arrow, .nav-arrow, .toggle-arrow{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:30px;min-height:30px;padding:0 6px;
+  font-size:13px;line-height:1;border-radius:7px;
+  background:var(--primary-light);color:var(--primary);
+  border:1px solid #cfe0f5;cursor:pointer;pointer-events:auto;
+  transition:transform .25s,background .18s,color .18s;
+  user-select:none;flex-shrink:0;
+}
+.collapse-arrow:hover,.nav-arrow:hover,.toggle-arrow:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
+.collapse-arrow:active,.nav-arrow:active,.toggle-arrow:active{transform:scale(.92);}
+.section-title:focus-visible,.quick-sub-header:focus-visible,.nav-arrow:focus-visible,.toggle-arrow:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.nav-children{padding-left:12px;border-left:2px solid var(--primary-light);margin:2px 0 6px;}
+.nav-children.collapsed{display:none;}
+.nav-children .nav-item{font-size:12.5px;padding:7px 10px;}
+.nav-parent .nav-arrow{margin-left:2px;}
+/* EXEC NAV CSS END */
+</style>
 </head>
 <body>
 <div id="wpgLogin">
@@ -1458,7 +1480,7 @@ function mergeEmployeeData() {
 <!-- EXEC ENTRY NAV START -->
       <div class="nav-item nav-parent" data-target="exec" id="navExecParent" onclick="location.href='report.html?v=22&tab=exec'">
         <span class="nav-icon">🎯</span><span class="nav-label">高管摘要（一眼看全局）</span>
-        <span class="nav-arrow" id="navExecArrow" onclick="event.stopPropagation();toggleExecNav()">▲</span>
+        <span class="nav-arrow" id="navExecArrow" role="button" tabindex="0" aria-label="展开或收起集团子页签" aria-expanded="true" onclick="event.stopPropagation();toggleExecNav()">▲</span>
       </div>
       <div class="nav-children" id="navExecChildren">
         <div class="nav-item nav-child" data-execgrp="all" onclick="location.href='report.html?v=22&tab=exec&grp=all'"><span class="nav-label">全区总览</span></div>
@@ -1470,6 +1492,8 @@ function mergeEmployeeData() {
         <div class="nav-item nav-child" data-execgrp="gbg" onclick="location.href='report.html?v=22&tab=exec&grp=gbg'"><span class="nav-label">海外 GBG</span></div>
       </div>
 <!-- EXEC ENTRY NAV END -->
+
+
 
 
       <div class="nav-group-label">主导航</div>
@@ -2129,11 +2153,10 @@ function mergeEmployeeData() {
         <div class="m-bi-ctrl"><label class="m-bi-lbl">工作区域（可复选）</label><div class="m-ms" id="mFRegion"></div></div>
         <div class="m-bi-ctrl"><label class="m-bi-lbl">Job Function（可复选）</label><div class="m-ms" id="mFJF"></div></div>
         <div class="m-bi-ctrl"><label class="m-bi-lbl">时间范围</label><select class="m-bi-sel" id="mFRange" onchange="monthlyApplyFilter()">
-          <option value="all">全部（83 期）</option>
+          <option value="all">近三年（36 期）</option>
           <option value="12">近 12 月</option>
           <option value="24">近 24 月</option>
           <option value="36">近 36 月</option>
-          <option value="60">近 60 月</option>
           <option value="ytd">本年（2026）</option>
           <option value="custom">自定义月份区间…</option>
         </select></div>
@@ -2578,7 +2601,7 @@ function mergeEmployeeData() {
   </div><!-- /link-viewer-modal -->
   <!-- 考勤分析：iframe 嵌入独立页，隔离样式避免与主平台冲突；懒加载避免首发拉取大 JSON -->
   <section class="section" data-module="attendance" id="mod-attendance">
-    <iframe id="attendanceFrame" data-src="attendance.html?v=20261110b" title="考勤分析"
+    <iframe id="attendanceFrame" data-src="attendance.html?v=20261207a" title="考勤分析"
       style="width:100%;height:calc(100vh - 64px);border:none;display:block;background:#f4f6fa;"></iframe>
   </section>
     </main><!-- /app-main -->
@@ -4819,9 +4842,9 @@ async function wpgLoadMonthly() {
     }
     return false;
   }
-  var ok = await tryLoad('monthly-metrics-v4.js.enc', function () {
+  var ok = await tryLoad('monthly-metrics-v5.js.enc', function () {
     var m = window.MONTHLY_METRICS;
-    if (!Array.isArray(m) || m.length < 50) return false;
+    if (!Array.isArray(m) || m.length < 30) return false;  // 近三年 36 期（原 83 期守卫已放宽）
     var last = m[m.length - 1];
     // 语义守卫：旧版 .enc 无 8 维 dimStruct / 4 组新分布，即便解密成功也判为过期，强制穿透到新鲜源
     var ds = last && last.dimStruct;
@@ -4831,14 +4854,14 @@ async function wpgLoadMonthly() {
       ds && ds.status && ds.city && ds.sup && ds.jobFunction && Object.keys(ds).length >= 8);
   });
   if (!ok) return false;
-  await tryLoad('monthly-move-v3.js.enc', function () {
+  await tryLoad('monthly-move-v4.js.enc', function () {
     var mv = window.MONTHLY_MOVE;
     // 语义守卫：旧快照近期明细无 gen 字段、异动无 8 维拆分，判为过期强制穿透到新鲜源
     var ev = (mv && mv.recentEvents) || [];
     var hasGen = ev.length > 0 && ev.some(function (e) { return !!e.gen; });
     var bm = (mv && mv.byMonth) || {}, ks = Object.keys(bm);
     var has8 = ks.some(function (k) { return !!((bm[k] || {}).hireByJF) && !!((bm[k] || {}).leaveByCity); });
-    return !!(mv && ks.length >= 50 && hasGen && has8);
+    return !!(mv && ks.length >= 30 && hasGen && has8);  // 近三年 36 期
   });
   return true;
 }
@@ -4861,7 +4884,7 @@ function monthlyPopulateFilters() {
       '</div></div>';
     e.innerHTML = h; monthlyMsSync(id);
   }
-  // 通用收集：8 个维度从 83 期汇总枚举；选项人数 / 占比取最新月定版
+  // 通用收集：8 个维度从近三年 36 期汇总枚举；选项人数 / 占比取最新月定版
   var seen = {};
   MST_DIMS.forEach(function (d) { seen[d[0]] = {}; });
   MONTHLY_METRICS.forEach(function (m) { MST_DIMS.forEach(function (d) { Object.keys(m[d[2]] || {}).forEach(function (k) { seen[d[0]][k] = 1; }); }); });
@@ -6017,6 +6040,43 @@ function toggleRecruitNav(){
   if(ch)ch.classList.toggle('collapsed');
   if(ar)ar.textContent=ch&&ch.classList.contains('collapsed')?'▼':'▲';
 }
+  // EXEC NAV JS START
+  function toggleExecNav(){
+    var ch=document.getElementById('navExecChildren');var ar=document.getElementById('navExecArrow');
+    if(!ch) return;
+    var now=!ch.classList.contains('collapsed');
+    ch.classList.toggle('collapsed', now);
+    if(ar){ ar.textContent=now?'▼':'▲'; ar.setAttribute('aria-expanded', String(!now)); }
+    try{ localStorage.setItem('wpgholdings_exec_nav_collapsed', now?'1':'0'); }catch(e){}
+  }
+  /* 所有折叠标题补键盘可操作（Enter / Space），箭头点击区由 CSS 放大 */
+  function wpgBindArrows(){
+    var hs=document.querySelectorAll('.section-title, .quick-sub-header, .nav-arrow, .toggle-arrow');
+    for(var i=0;i<hs.length;i++){
+      (function(h){
+        if(!h.getAttribute('tabindex')) h.setAttribute('tabindex','0');
+        if(!h.getAttribute('role')) h.setAttribute('role','button');
+        h.addEventListener('keydown', function(e){
+          if(e.key==='Enter'||e.key===' '||e.key==='Spacebar'){
+            e.preventDefault();
+            if(h.classList.contains('nav-arrow')) e.stopPropagation();
+            h.click();
+          }
+        });
+      })(hs[i]);
+    }
+    try{
+      if(localStorage.getItem('wpgholdings_exec_nav_collapsed')==='1'){
+        var ch=document.getElementById('navExecChildren'), ar=document.getElementById('navExecArrow');
+        if(ch) ch.classList.add('collapsed');
+        if(ar){ ar.textContent='▼'; ar.setAttribute('aria-expanded','false'); }
+      }
+    }catch(e){}
+  }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', wpgBindArrows); }
+  else { wpgBindArrows(); }
+  // EXEC NAV JS END
+  
 function switchRecruitSub(k){
   if(typeof switchModule==='function')switchModule('recruit');
   if(typeof r3SwitchSub==='function')r3SwitchSub(k);
