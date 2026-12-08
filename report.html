@@ -1026,7 +1026,7 @@ details.exec-det summary{cursor:pointer;font-size:12px;color:#2563eb;font-weight
     </div>
     <div class="act-card a-p2">
       <div class="act-top"><span class="act-pri">P2</span><span class="act-title">数据源单一化治理</span></div>
-      <div class="act-row"><span class="rk">依据</span><b>具体差异（可追溯）：</b>PPTX 定版（2026/08）在册 <b>2,075</b> / 离职率 <b>5.93%</b> / 招聘完成率 <b>58.1%</b>，与《内部资料对比报告》（2026/10）的 <b>2,086</b> / <b>6.09%</b> 并存；招聘口径另分两源——对比报告累计完成率 <b>67.9%</b> 与招聘模块 v3 单月快照（有效 65 / 在招 31 / 完成 14，20261031），本页招聘数字<b>统一取招聘模块 v3</b>。外部《数据快讯》历经 v11（10/09）→v14（11/18）→v15（11/27）→v16（12/06）→v17（12/07）多版本。用户 11/19 已明确「以后比照办理」统一口径。</div>
+      <div class="act-row"><span class="rk">依据</span><b>具体差异（可追溯）：</b>PPTX 定版（2026/08）在册 <b>2,075</b> / 离职率 <b>5.93%</b> / 招聘完成率 <b>58.1%</b>，与《内部资料对比报告》（2026/10）的 <b>2,086</b> / <b>6.09%</b> 并存；招聘口径另分两源——对比报告累计完成率 <b>67.9%</b> 与招聘模块 v3 单月快照（有效 65 / 在招 31 / 完成 14，20261031），本页招聘数字<b>统一取招聘模块 v3</b>。外部《数据快讯》历经 v11（10/09）→v14（11/18）→v15（11/27）→v16（12/06）→v17（12/07）→v18（12/08）多版本。用户 11/19 已明确「以后比照办理」统一口径。</div>
       <div class="act-row"><span class="rk">责任人</span><b>HR 数据负责人</b></div>
       <div class="act-row"><span class="rk">时限</span><b>半年</b>固化数据源单一规则</div>
       <div class="act-row"><span class="rk">动作</span>人力/离职数字取《内部资料对比报告》、<b>招聘数字取招聘模块 v3（主管月会表 + 北森过程）</b>、外部数字取《外部数据快讯》，报表标注来源与截止日；旧口径数仅作历史说明、不再进入高管报告</div>
@@ -1722,24 +1722,24 @@ async function wpgAfterUnlock(){
   function renderTrends(html){ if(tc) tc.innerHTML=html; }
 
   // 先尝试从缓存立即渲染，减少重复进入时的等待
-  var cachedExt = wpgGetCachedReport('report-content-v17.html.enc');
-  var cachedInt = wpgGetCachedReport('report-comparison-v23.html.enc');
-  var cachedTrd = wpgGetCachedReport('report-hr-trends-v8.html.enc');
+  var cachedExt = wpgGetCachedReport('report-content-v18.html.enc');
+  var cachedInt = wpgGetCachedReport('report-comparison-v24.html.enc');
+  var cachedTrd = wpgGetCachedReport('report-hr-trends-v9.html.enc');
   if(cachedExt) renderExternal(cachedExt); else if(ec) ec.innerHTML = '<div style="padding:40px;text-align:center;color:#64748b;">⏳ 外部数据快讯加载中…</div>';
   if(cachedInt) renderInternal(cachedInt); else if(ic) ic.innerHTML = '<div style="padding:40px;text-align:center;color:#64748b;">⏳ 内部资料对比加载中…</div>';
   if(cachedTrd) renderTrends(cachedTrd); else if(tc) tc.innerHTML = '<div style="padding:40px;text-align:center;color:#64748b;">⏳ HR最新趋势加载中…</div>';
 
   // 优先拉取并渲染外部报告（默认首页），用户最快看到内容
   try{
-    var [ext, _] = await Promise.all([wpgLoadReportFile('report-content-v17.html.enc'), waitForChart(10000)]);
+    var [ext, _] = await Promise.all([wpgLoadReportFile('report-content-v18.html.enc'), waitForChart(10000)]);
     if(!cachedExt || ext !== cachedExt) renderExternal(ext);
   }catch(e){ console.error('外部报告解密失败', e); if(ec && !cachedExt) ec.innerHTML='<div style="padding:40px;text-align:center;color:#7f1d1d;">⚠️ 外部数据快讯加载失败：'+(e&&e.message?e.message:e)+'<br><button onclick="wpgAfterUnlock()" style="margin-top:10px;padding:6px 14px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:14px;">重新加载</button></div>'; }
 
   // 内部与趋势在后台加载，不阻塞首页呈现
-  try{ var int=await wpgLoadReportFile('report-comparison-v23.html.enc');
+  try{ var int=await wpgLoadReportFile('report-comparison-v24.html.enc');
     if(!cachedInt || int !== cachedInt) renderInternal(int);
   }catch(e){ console.error('内部对比解密失败', e); if(ic && !cachedInt) ic.innerHTML='<div style="padding:40px;text-align:center;color:#7f1d1d;">⚠️ 内部资料对比加载失败：'+(e&&e.message?e.message:e)+'<br><button onclick="wpgAfterUnlock()" style="margin-top:10px;padding:6px 14px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:14px;">重新加载</button></div>'; }
-  try{ var trd=await wpgLoadReportFile('report-hr-trends-v8.html.enc');
+  try{ var trd=await wpgLoadReportFile('report-hr-trends-v9.html.enc');
     if(!cachedTrd || trd !== cachedTrd) renderTrends(trd);
   }catch(e){ console.error('趋势解密失败', e); if(tc && !cachedTrd) tc.innerHTML='<div style="padding:40px;text-align:center;color:#7f1d1d;">⚠️ HR最新趋势加载失败：'+(e&&e.message?e.message:e)+'</div>'; }
 }
