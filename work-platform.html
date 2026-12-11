@@ -35,7 +35,7 @@ var DATA_BASES = [
 var DATA_BASE = DATA_BASES[0];
 // 数据版本号：当 data/ 下任一文件被重新生成（内容变化）后，务必 bump 此值，
 // 以强制浏览器 / CDN 穿透旧缓存重新拉取（首请求即带 dv=，避免旧 .enc 通过 validator 误判为新鲜）。
-var DATA_VER = '20261207d';
+var DATA_VER = '20261211a';
 var WPG_KEY=null;
 async function wpgAfterUnlock(){ await wpgStartRosterLoad(); wpgLoadMonthly().then(function(){ monthlyInit(); }); wpgLoadRecruitment(); /* 解锁后空闲预加载招聘窗口 */ /* 解锁后空闲预加载考勤 iframe，避免点击后空白 */ var preAtt=function(){ var att=document.getElementById('attendanceFrame'); if(att && !att.getAttribute('src')){ att.setAttribute('src', att.getAttribute('data-src')); } }; if('requestIdleCallback' in window){ requestIdleCallback(preAtt); } else { setTimeout(preAtt,1500); } }
 function wpgBaseName(url){ return url.replace(/^https?:\/\//,'').split('/')[0]; }
@@ -75,7 +75,7 @@ async function wpgFetchData(url, timeoutMs, externalSignal){
 async function wpgLoadOneChunk(idx){
   // 三源并行竞速：任一源先解密成功即注入并中止其余请求；单源偶发超时不再拖住整页（原串行最坏约 210s）。
   // 归属正确性由 mergeEmployeeData 中的 GROUP_FIX 修正表保证，不依赖源站新鲜度。
-  var file = 'employees-data-v21-part'+idx+'.js.enc';
+  var file = 'employees-data-v22-part'+idx+'.js.enc';
   function raceRound(bust){
     var timeout = bust ? 30000 : 15000;
     return new Promise(function(resolve){
@@ -152,7 +152,7 @@ async function wpgStartRosterLoad(){
       try{
         wpgUpdateLoadProgress(window._wpgDone+window._wpgFailed.length, TOTAL_CHUNKS, window._wpgFailed, '，正在加载学历数据…');
         var timeout2 = attempt2===0 ? 25000 : 45000;
-        var eduUrl = DATA_BASES[b2]+'employees-education-v21.js.enc';
+        var eduUrl = DATA_BASES[b2]+'employees-education-v22.js.enc';
         if(attempt2>0) eduUrl = wpgCacheBust(eduUrl);
         var ejs = await wpgFetchData(eduUrl, timeout2);
         var esc=document.createElement('script'); esc.textContent=ejs; document.head.appendChild(esc);
@@ -2602,7 +2602,7 @@ function mergeEmployeeData() {
 
   <!-- 考勤分析：iframe 嵌入独立页，隔离样式避免与主平台冲突；懒加载避免首发拉取大 JSON -->
   <section class="section" data-module="attendance" id="mod-attendance">
-    <iframe id="attendanceFrame" data-src="attendance.html?v=20261207d" title="考勤分析"
+    <iframe id="attendanceFrame" data-src="attendance.html?v=20261211a" title="考勤分析"
       style="width:100%;height:calc(100vh - 64px);border:none;display:block;background:#f4f6fa;"></iframe>
   </section>
 
@@ -4982,7 +4982,7 @@ async function wpgLoadMonthly() {
     }
     return false;
   }
-  var ok = await tryLoad('monthly-metrics-v6.js.enc', function () {
+  var ok = await tryLoad('monthly-metrics-v7.js.enc', function () {
     var m = window.MONTHLY_METRICS, d = window.MONTHLY_DIMS;
     // 语义守卫：旧版 .enc 无 MONTHLY_DIMS / cube / supConvCross，即便解密成功也判为过期，强制换源
     if (!Array.isArray(m) || m.length < 30) return false;
@@ -4992,7 +4992,7 @@ async function wpgLoadMonthly() {
       last.supConvCross && last.supConv && last.groups && last.supConv);
   });
   if (!ok) return false;
-  await tryLoad('monthly-move-v5.js.enc', function () {
+  await tryLoad('monthly-move-v6.js.enc', function () {
     var mv = window.MONTHLY_MOVE;
     var bm = (mv && mv.byMonth) || {}, ks = Object.keys(bm);
     var hasCross = ks.some(function (k) { return Array.isArray(bm[k].cross) && bm[k].cross.length > 0; });
