@@ -133,6 +133,30 @@ async function wpgRunWithConcurrency(tasks, concurrency){
     for (var k=0; k<Math.min(concurrency, tasks.length); k++) startNext();
   });
 }
+// EC 学历后台加载：分片就绪后即渲染看板，学历到位后按需重绘详情（有回退，不影响正确性）
+async function wpgLoadEducationAsync(){
+  if(window.__wpgEduLoading) return;
+  window.__wpgEduLoading=true;
+  var eduOk=false;
+  for(var b2=0; b2<DATA_BASES.length && !eduOk; b2++){
+    for(var attempt2=0; attempt2<2 && !eduOk; attempt2++){
+      try{
+        var timeout2 = attempt2===0 ? 12000 : 25000;
+        var eduUrl = DATA_BASES[b2]+'employees-education-v22.js.enc';
+        if(attempt2>0) eduUrl = wpgCacheBust(eduUrl);
+        var ejs = await wpgFetchData(eduUrl, timeout2);
+        var esc=document.createElement('script'); esc.textContent=ejs; document.head.appendChild(esc);
+        if(typeof EMPLOYEE_EDU_MAP!=='undefined') eduOk=true;
+      }catch(e){ console.warn('EC学历从 '+DATA_BASES[b2]+' 尝试'+(attempt2+1)+'失败:', e.message||e); }
+    }
+  }
+  window.__wpgEduLoading=false;
+  if(eduOk){
+    console.log('EC学历后台加载完成');
+    if(typeof renderRosterTable==='function' && window.ROSTER_PAGE==='roster'){ try{ renderRosterTable(); }catch(e){} }
+    if(typeof renderEmployeeDetail==='function'){ try{ renderEmployeeDetail(); }catch(e){} }
+  } else console.warn('EC学历数据最终加载失败（详情走原学历字段）');
+}
 async function wpgStartRosterLoad(){
   window._employeesLoading = true;
   window._employeesLoadError = null;
@@ -153,23 +177,8 @@ async function wpgStartRosterLoad(){
   chunkResults.forEach(function(r){ if(!r.ok) window._wpgFailed.push(r.idx); });
   window._wpgDone = TOTAL_CHUNKS - window._wpgFailed.length;
   wpgUpdateLoadProgress(TOTAL_CHUNKS, TOTAL_CHUNKS, window._wpgFailed);
-  // 加载 EC 学历详情（独立加密文件，按工号建索引）
-  var eduOk=false;
-  for(var b2=0; b2<DATA_BASES.length; b2++){
-    for(var attempt2=0; attempt2<2; attempt2++){
-      try{
-        wpgUpdateLoadProgress(window._wpgDone+window._wpgFailed.length, TOTAL_CHUNKS, window._wpgFailed, '，正在加载学历数据…');
-        var timeout2 = attempt2===0 ? 25000 : 45000;
-        var eduUrl = DATA_BASES[b2]+'employees-education-v22.js.enc';
-        if(attempt2>0) eduUrl = wpgCacheBust(eduUrl);
-        var ejs = await wpgFetchData(eduUrl, timeout2);
-        var esc=document.createElement('script'); esc.textContent=ejs; document.head.appendChild(esc);
-        eduOk=true; break;
-      }catch(e){ console.warn('EC学历从 '+DATA_BASES[b2]+' 尝试'+(attempt2+1)+'失败:', e.message||e); }
-    }
-    if(eduOk) break;
-  }
-  if(!eduOk) console.warn('EC学历数据最终加载失败');
+  // 2026-12-14：EC 学历详情改后台加载，不再阻塞看板（1.4MB，旧版最坏阻塞 25s+45s×3 源）
+  wpgLoadEducationAsync();
   window._employeesLoading = false;
   if(window._wpgFailed.length){
     window._employeesLoadError = window._wpgFailed;
