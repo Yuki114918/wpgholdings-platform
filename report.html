@@ -1878,6 +1878,21 @@ function wpgTryUnlock(){
     if(err){ err.style.color='#E31937'; err.textContent='解锁异常：'+(e&&e.message?e.message:e)+'，请刷新重试'; }
   });
 }
+// 2026-12-14 提前绑定：慢速网络下登录框先于 DOMContentLoaded 渲染，
+// 用 document 捕获阶段委托保证「打字有预派生、点击立即有反应」，不等 DOMContentLoaded。
+document.addEventListener('click', function(e){
+  if(e.target && e.target.id==='wpgSubmit'){ e.preventDefault(); wpgTryUnlock(); }
+}, true);
+document.addEventListener('keydown', function(e){
+  if(e.target && e.target.id==='wpgPass' && (e.key==='Enter'||e.keyCode===13)){ e.preventDefault(); wpgTryUnlock(); }
+}, true);
+document.addEventListener('input', function(e){
+  if(e.target && e.target.id==='wpgPass') wpgPassChanged();
+}, true);
+document.addEventListener('focusin', function(e){
+  if(e.target && e.target.id==='wpgPass') wpgWarmUp();
+}, true);
+
 document.addEventListener('DOMContentLoaded', function(){
   var btn=document.getElementById('wpgSubmit'); if(btn) btn.addEventListener('click', wpgTryUnlock);
   var inp=document.getElementById('wpgPass'); if(inp){
