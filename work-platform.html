@@ -37,7 +37,15 @@ var DATA_BASE = DATA_BASES[0];
 // 以强制浏览器 / CDN 穿透旧缓存重新拉取（首请求即带 dv=，避免旧 .enc 通过 validator 误判为新鲜）。
 var DATA_VER = '20261211b';
 var WPG_KEY=null;
-async function wpgAfterUnlock(){ await wpgStartRosterLoad(); wpgLoadMonthly().then(function(){ monthlyInit(); }); wpgLoadRecruitment(); /* 解锁后空闲预加载招聘窗口 */ /* 解锁后空闲预加载考勤 iframe，避免点击后空白 */ var preAtt=function(){ var att=document.getElementById('attendanceFrame'); if(att && !att.getAttribute('src')){ att.setAttribute('src', att.getAttribute('data-src')); } }; if('requestIdleCallback' in window){ requestIdleCallback(preAtt); } else { setTimeout(preAtt,1500); } }
+async function wpgAfterUnlock(){
+  // 2026-12-14：花名册 / 月报 / 招聘三条链并行，首屏等待取最长链而非三者之和
+  var pRoster = wpgStartRosterLoad();
+  var pMonthly = wpgLoadMonthly().then(function(){ monthlyInit(); });
+  var pRecruit = wpgLoadRecruitment();
+  var preAtt=function(){ var att=document.getElementById('attendanceFrame'); if(att && !att.getAttribute('src')){ att.setAttribute('src', att.getAttribute('data-src')); } };
+  if('requestIdleCallback' in window){ requestIdleCallback(preAtt); } else { setTimeout(preAtt,1500); }
+  await Promise.allSettled([pRoster, pMonthly, pRecruit]);
+}
 function wpgBaseName(url){ return url.replace(/^https?:\/\//,'').split('/')[0]; }
 // 重试时给 URL 加时间戳，穿透浏览器/边缘已缓存的 404 或旧分块
 function wpgCacheBust(url){ return url + (url.indexOf('?') < 0 ? '?' : '&') + 'cb=' + Date.now(); }
@@ -66,7 +74,7 @@ async function wpgFetchData(url, timeoutMs, externalSignal){
   var onAbort = function(){ try{ctrl.abort();}catch(e){} };
   if(externalSignal) externalSignal.addEventListener('abort', onAbort);
   try{
-    var res = await fetch(url, {signal: ctrl.signal});
+    var res = WPG_RAW[url] ? wpgCachedResponse(WPG_RAW[url]) : await fetch(url, {signal: ctrl.signal});
     if(!res.ok) throw new Error('http'+res.status);
     var buf = await res.arrayBuffer();
     return await wpgDecryptText(WPG_KEY, buf);
@@ -172,6 +180,56 @@ async function wpgStartRosterLoad(){
 }
 
 function wpgB64ToBuf(b64){ var s=atob(b64), u=new Uint8Array(s.length); for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i); return u.buffer; }
+
+// ===== 解锁加速（2026-12-14）=====
+// ① 录入口令时后台预派生密钥，点击时直接复用（PBKDF2 不再占用点击后的等待）
+// ② 录入口令时后台预取密文原始字节，解锁后解密即用（网络往返提前到打字阶段）
+// 注意：下面的文件名版本需随 DATA_VER / 数据文件名同步升级
+var WPG_RAW_P = Object.create(null);   // url -> Promise<ArrayBuffer|null>
+var WPG_RAW = Object.create(null);     // url -> ArrayBuffer（预取成功）
+var WPG_KEY_PRE = null, WPG_KEY_PRE_PW = null;
+function wpgPrefetchRaw(url, timeoutMs){
+  if(!WPG_RAW_P[url]) WPG_RAW_P[url] = (async function(){
+    var ctrl=new AbortController();
+    var t=setTimeout(function(){ try{ctrl.abort();}catch(e){} }, timeoutMs||45000);
+    try{
+      var res=await fetch(url,{signal:ctrl.signal});
+      if(!res.ok) throw new Error('http'+res.status);
+      var buf=await res.arrayBuffer();
+      if(buf && buf.byteLength>16) WPG_RAW[url]=buf;
+      return buf;
+    }catch(e){ return null; }
+    finally{ clearTimeout(t); }
+  })();
+  return WPG_RAW_P[url];
+}
+function wpgCachedResponse(buf){
+  return { ok:true, status:200,
+    arrayBuffer:function(){ return Promise.resolve(buf); },
+    text:function(){ return Promise.resolve(new TextDecoder().decode(buf)); } };
+}
+function wpgWarmUp(){
+  if(window.__wpgWarmStarted) return;
+  window.__wpgWarmStarted=true;
+  var base=DATA_BASES[0], urls=[];
+  for(var i=1;i<=TOTAL_CHUNKS;i++) urls.push(base+'employees-data-v22-part'+i+'.js.enc'+'?dv='+DATA_VER);
+  urls.push(base+'employees-education-v22.js.enc');
+  urls.push(base+'monthly-metrics-v8.js.enc'+'?dv='+DATA_VER);
+  urls.push(base+'monthly-move-v7.js.enc'+'?dv='+DATA_VER);
+  urls.push(base+'recruit-v3-202611.js'+'?dv='+DATA_VER);
+  urls.forEach(function(u){ wpgPrefetchRaw(u); });
+}
+function wpgPassChanged(){
+  var inp=document.getElementById('wpgPass'), pw=inp?inp.value:'';
+  if(!pw) return;
+  wpgWarmUp();
+  if(!window.crypto || !window.crypto.subtle) return;
+  clearTimeout(window.__wpgKeyTimer);
+  window.__wpgKeyTimer=setTimeout(function(){
+    wpgDeriveKey(pw).then(function(k){ WPG_KEY_PRE_PW=pw; WPG_KEY_PRE=k; }).catch(function(){});
+  },100);
+}
+
 async function wpgDeriveKey(password){
   var enc=new TextEncoder();
   var km=await crypto.subtle.importKey('raw', enc.encode(password.toLowerCase()), 'PBKDF2', false, ['deriveKey']);
@@ -181,7 +239,8 @@ async function wpgDecrypt(key, buf){ var iv=buf.slice(0,12), data=buf.slice(12);
 async function wpgDecryptText(key, buf){ return new TextDecoder().decode(await wpgDecrypt(key, buf)); }
 async function wpgUnlock(pw){
   try {
-    var key = await wpgDeriveKey(pw);
+    // 复用输入阶段预派生的密钥；口令不一致时现算（验证脚本直接赋值场景同样兼容）
+    var key = (WPG_KEY_PRE_PW === pw && WPG_KEY_PRE) ? WPG_KEY_PRE : await wpgDeriveKey(pw);
     var tok = await wpgDecrypt(key, wpgB64ToBuf(WPG_VERIFIER_B64));
     if (new TextDecoder().decode(tok) !== 'WPG-LOGIN-OK') throw new Error('bad');
     WPG_KEY = key; return true;
@@ -194,27 +253,40 @@ function wpgUnlockBtn(enable){
 function wpgTryUnlock(){
   var inp=document.getElementById('wpgPass'), err=document.getElementById('wpgErr');
   var pw = inp ? inp.value : '';
-  if(err) err.textContent='';
+  if(err){ err.style.color='#E31937'; err.textContent=''; }
   if(!pw){ if(err) err.textContent='请输入口令'; if(inp) inp.focus(); return; }
   if(!window.crypto || !window.crypto.subtle){ if(err) err.textContent='当前环境不支持解密，请用 HTTPS 打开本页'; return; }
+  if(window.__wpgUnlocking) return;   // 防止重复点击触发多次派生
+  window.__wpgUnlocking=true;
   wpgUnlockBtn(false);
-  var done=false, timer=setTimeout(function(){ if(!done){ done=true; wpgUnlockBtn(true); if(err) err.textContent='响应超时，请检查网络后刷新重试'; } },12000);
+  wpgWarmUp();                        // 若用户直接粘贴口令点击，也立即开始预取
+  if(err){ err.style.color='#64748b'; err.textContent='正在校验口令，请稍候…'; }
+  var hint=setTimeout(function(){ if(err) err.textContent='正在校验口令（首次较慢），请稍候…'; },1500);
+  var slow=setTimeout(function(){ if(err) err.textContent='仍在校验；若长时间无响应，请刷新页面重试'; },8000);
+  function settle(){ clearTimeout(hint); clearTimeout(slow); window.__wpgUnlocking=false; }
+  // 关键修复：超时只更新提示，绝不吞掉随后成功的结果（旧版 12s 超时会把成功解锁丢弃）
   wpgUnlock(pw).then(function(ok){
-    if(done) return; done=true; clearTimeout(timer);
-    if(!ok){ if(err) err.textContent='口令错误，请重试'; if(inp){ inp.value=''; inp.focus(); } wpgUnlockBtn(true); return; }
+    settle();
+    if(!ok){ if(err){err.style.color='#E31937'; err.textContent='口令错误，请重试';} if(inp){inp.value='';inp.focus();} wpgUnlockBtn(true); return; }
+    wpgUnlockBtn(true);
+    if(err){ err.style.color='#0F9D58'; err.textContent='校验通过，正在加载数据…'; }
     var box=document.getElementById('wpgLogin'); if(box) box.style.display='none';
     document.body.classList.add('wpg-unlocked');
     wpgAfterUnlock();
   }).catch(function(e){
-    if(done) return; done=true; clearTimeout(timer);
+    settle();
     console.error('wpgUnlock rejected', e);
     wpgUnlockBtn(true);
-    if(err) err.textContent='解锁异常：'+(e&&e.message?e.message:e)+'，请刷新重试';
+    if(err){ err.style.color='#E31937'; err.textContent='解锁异常：'+(e&&e.message?e.message:e)+'，请刷新重试'; }
   });
 }
 document.addEventListener('DOMContentLoaded', function(){
   var btn=document.getElementById('wpgSubmit'); if(btn) btn.addEventListener('click', wpgTryUnlock);
-  var inp=document.getElementById('wpgPass'); if(inp){ inp.addEventListener('keydown', function(e){ if(e.key==='Enter') wpgTryUnlock(); }); }
+  var inp=document.getElementById('wpgPass'); if(inp){
+    inp.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.keyCode===13){ e.preventDefault(); wpgTryUnlock(); } });
+    inp.addEventListener('input', wpgPassChanged);
+    inp.addEventListener('focus', wpgWarmUp);
+  }
 });
 // 若有旧 Service Worker 在控制页面，注册自毁 SW 清理其缓存并注销（解决手机端旧缓存导致解锁异常）
 if('serviceWorker' in navigator && navigator.serviceWorker.controller){
@@ -5492,7 +5564,7 @@ async function wpgLoadRecruitment(){
         (async function(){
           try{
             var u=base+'recruit-v3-202611.js?dv='+DATA_VER;
-            var res=await fetch(u,{signal:ctrl.signal});clearTimeout(t);
+            var res=WPG_RAW[u]?wpgCachedResponse(WPG_RAW[u]):await fetch(u,{signal:ctrl.signal});clearTimeout(t);
             if(!res.ok)throw new Error('http'+res.status);
             var js=await res.text();
             if(js.indexOf('有效职缺条数')<0 || !/"cnt":/.test(js) || js.indexOf('"defaultSnap":"20261130"')<0) throw new Error('STALE_DATA');
